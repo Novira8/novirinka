@@ -9,7 +9,9 @@ export const EXT = {
   telegram: 'https://t.me/Novirinka',
   bot: 'https://t.me/NovirinkaBot', // «или спросите бота» — отвечает RU/IT/EN
   tiktok: 'https://www.tiktok.com/@novirinka.art',
-  etsy: 'https://novirinka.etsy.com',
+  // 13.12.2026: ?coupon= ставит скидку сама, Etsy добавляет метку Share & Save (проверено). ⏰ 06.01.2027 код кончится — убрать ?coupon=.
+  etsy: 'https://novirinka.etsy.com/?coupon=NOVIRINKA25',
+  etsyClean: 'https://novirinka.etsy.com', // для schema (sameAs/url) — без кода
   email: 'magic@novirinka.com',
 };
 

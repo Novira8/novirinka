@@ -28,8 +28,9 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          SITE_URL: https://novira8.github.io
-          BASE_PATH: /${{ github.event.repository.name }}/
+          # 13.12.2026 (👑 Ирина): сайт переехал на свой домен novirinka.com
+          SITE_URL: https://novirinka.com
+          BASE_PATH: /
           PUBLIC_FORM_URL: https://novirinka-quote.novirinka.workers.dev/form
       - uses: actions/upload-pages-artifact@v3
         with:
