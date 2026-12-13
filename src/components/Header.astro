@@ -88,7 +88,8 @@ const t = UI[lang];
   :global(.scrolled) .hdr-logo { font-size: 14.4px; }
   .hdr__menu { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; color: inherit; }
   .hdr__menu svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .hdr__menu-label { font-family: var(--f-head); font-size: 50px; fill: #0b1330; }
+  /* синие плотные буквы: тонкий шрифт на золоте плохо читался на телефоне — обводка тем же цветом делает букву толще */
+  .hdr__menu-label { font-family: var(--f-head); font-size: 54px; fill: #12307e; stroke: #12307e; stroke-width: 2.6px; stroke-linejoin: round; paint-order: stroke; }
   :lang(en) .hdr__menu-label { font-size: 44px; }
   :global(.menu-open) .hdr__menu-label { font-size: 36px; }
   .hdr__menu, .hdr__cta { transition: filter 0.3s var(--ease-out); border-radius: 0.4em; }

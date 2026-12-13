@@ -237,5 +237,8 @@ const { id, title } = Astro.props;
     new MutationObserver(toPlain).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     let lastW = innerWidth;
     addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) > 30) { lastW = innerWidth; measure(); if (still) draw(t0 + 5000); } });
+    // Высота первого экрана меняется и без смены ширины (встроенный браузер Telegram прячет панель, шрифт крупнее) —
+    // иначе холст растягивается, горизонт воды уезжает от фона и получается «обрезанная» полоса
+    new ResizeObserver(() => { if (w && Math.abs(sec.offsetHeight - h) > 2) { measure(); if (still) draw(t0 + 5000); } }).observe(sec);
   });
 </script>
