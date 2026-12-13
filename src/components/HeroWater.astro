@@ -116,8 +116,8 @@ const { id, title } = Astro.props;
       d = Math.min(devicePixelRatio || 1, 2); w = sec.offsetWidth; h = sec.offsetHeight;
       cv.width = w * d; cv.height = h * d; x.setTransform(d, 0, 0, d, 0, 0);
       hz = sky.offsetTop + sky.offsetHeight;
-      const pct = (hz / h) * 100;
-      sec.style.setProperty('--hz', `${pct + 0.4}%`); sec.style.setProperty('--hz-b', `${pct}%`); sec.style.setProperty('--hz-a', `${pct - 5}%`);
+      // горизонт фона — в пикселях от верха (не в %): при любой высоте секции линия воды фона = линии на холсте
+      sec.style.setProperty('--hz', `${hz + 2}px`); sec.style.setProperty('--hz-b', `${hz}px`); sec.style.setProperty('--hz-a', `${Math.max(0, hz - h * 0.05)}px`);
       const sr = sec.getBoundingClientRect(), cs = getComputedStyle(h1);
       font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       if (plain) { rects = []; refH = 0; return; }
@@ -239,6 +239,10 @@ const { id, title } = Astro.props;
     addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) > 30) { lastW = innerWidth; measure(); if (still) draw(t0 + 5000); } });
     // Высота первого экрана меняется и без смены ширины (встроенный браузер Telegram прячет панель, шрифт крупнее) —
     // иначе холст растягивается, горизонт воды уезжает от фона и получается «обрезанная» полоса
-    new ResizeObserver(() => { if (w && Math.abs(sec.offsetHeight - h) > 2) { measure(); if (still) draw(t0 + 5000); } }).observe(sec);
+    // + заголовок становится выше, когда шрифт догрузился ПОСЛЕ первого замера (секция при этом той же высоты) — следим и за небом
+    const ro = new ResizeObserver(() => {
+      if (w && (Math.abs(sec.offsetHeight - h) > 2 || Math.abs(sky.offsetTop + sky.offsetHeight - hz) > 2)) { measure(); if (still) draw(t0 + 5000); }
+    });
+    ro.observe(sec); ro.observe(sky);
   });
 </script>
