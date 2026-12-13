@@ -29,7 +29,7 @@ export const TARIFFS = {
   },
   calc: { base: 95 },
   dash: { base: 115 },
-  bot:  { base: 85 },
+  bot:  { base: 86 },
   ai:   { base: 109, extra: 40, maxExtra: 5 },          // 3 ИИ, Италия + США; ещё страна/язык +40
   video: { base: 30, per15: 15, wide: 10, maxSec: 60 },  // до 15 с, 9:16; +15 за каждые 15 с; +10 формат 16:9
   cert: { base: 25, variant: 10, lang: 10, maxTotal: 10, maxLangs: 5 },
