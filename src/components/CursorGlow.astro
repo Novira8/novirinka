@@ -1,0 +1,46 @@
+---
+// За курсором — три маленькие золотые звёздочки, от большей к меньшей.
+// Только для мыши; при «меньше движения» — не показываем.
+---
+<div class="cs" aria-hidden="true">
+  {[0, 1, 2].map((i) => (
+    <svg class={`cs__s cs__s${i}`} viewBox="0 0 20 20"><path d="M10 0 C10.9 6.4 13.6 9.1 20 10 C13.6 10.9 10.9 13.6 10 20 C9.1 13.6 6.4 10.9 0 10 C6.4 9.1 9.1 6.4 10 0Z" /></svg>
+  ))}
+</div>
+
+<style>
+  .cs { position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0; transition: opacity 0.5s var(--ease-out); }
+  .cs.on { opacity: 1; }
+  .cs__s { position: absolute; left: 0; top: 0; fill: #f3dc9a; filter: drop-shadow(0 0 4px rgba(243, 220, 154, 0.85)); will-change: transform; }
+  .cs__s0 { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; }
+  .cs__s1 { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; fill: #f6e8bf; opacity: 0.85; }
+  .cs__s2 { width: 6px; height: 6px; margin: -3px 0 0 -3px; fill: #e6e9f0; opacity: 0.7; }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLDivElement>('.cs');
+  if (box && matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const st = [...box.querySelectorAll<SVGElement>('.cs__s')];
+    const pos = st.map(() => ({ x: -50, y: -50 }));
+    const ease = [0.32, 0.2, 0.14];
+    let tx = -50, ty = -50, run = false, idle = 0;
+    const step = (t: number) => {
+      let px = tx + 16, py = ty + 18; // чуть ниже и правее стрелки, чтобы не закрывать её
+      let moving = false;
+      pos.forEach((p, i) => {
+        p.x += (px - p.x) * ease[i]; p.y += (py - p.y) * ease[i];
+        if (Math.abs(px - p.x) + Math.abs(py - p.y) > 0.3) moving = true;
+        const tw = 1 + 0.12 * Math.sin(t / 260 + i * 1.7);
+        st[i].style.transform = `translate3d(${p.x}px, ${p.y}px, 0) rotate(${(t / 30 + i * 40) % 360}deg) scale(${tw})`;
+        px = p.x; py = p.y;
+      });
+      if (moving || t < idle) requestAnimationFrame(step); else run = false;
+    };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      tx = e.clientX; ty = e.clientY; box.classList.add('on'); idle = performance.now() + 1200;
+      if (!run) { run = true; requestAnimationFrame(step); }
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => box.classList.remove('on'));
+  }
+</script>

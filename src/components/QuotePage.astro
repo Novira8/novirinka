@@ -1,0 +1,654 @@
+---
+// Страница Get a quote / «Узнать цену»: калькулятор + (этап 3) форма заявки на ОДНОЙ странице.
+// Цены — src/content/tariffs.ts, формула — src/lib/quote-calc.ts (проверка: node tests/quote-calc.test.ts).
+import Base from '../layouts/Base.astro';
+import Stepper from './Stepper.astro';
+import { u, EXT, type Lang } from '../lib/links';
+import { TARIFFS as T } from '../content/tariffs';
+import type { quote as EN } from '../content/quote.en';
+
+interface Props { lang: Lang; c: typeof EN }
+const { lang, c } = Astro.props;
+const NB = ' ';
+const eur = (n: number) => (lang === 'ru' ? `${n}${NB}€` : `€${n}`);
+const plus = (n: number) => `+${eur(n)}`;
+const from = (n: number) => (lang === 'ru' ? `от${NB}${n}${NB}€` : `from €${n}`);
+const f = c.fields;
+const r = c.request;
+const privacy = u(lang === 'ru' ? '/ru/privacy/' : '/privacy/');
+const types = Object.keys(T.site.types) as (keyof typeof T.site.types)[];
+// порядок видов сайта: от простого к большому (как в прайсе)
+const order = ['event', 'card', 'portfolio', 'landing', 'booking', 'shop', 'bnb', 'multi'].filter((t) => types.includes(t as never)) as typeof types;
+const svcPrice: Record<string, string> = {
+  site: from(Math.min(...types.map((t) => T.site.types[t].base))), calc: from(T.calc.base), dash: from(T.dash.base), bot: from(T.bot.base),
+  ai: from(T.ai.base), video: from(T.video.base), cert: from(T.cert.base), pack: from(T.pack.base), print: from(T.print.base), text: from(T.text.short),
+};
+---
+<Base lang={lang} title={c.meta.title} description={c.meta.description} path="/quote/">
+  <section class="qh wrap" id="top" aria-labelledby="qh-h">
+    <h1 id="qh-h" class="metal">{c.h1}</h1>
+    <p class="qh__lead">{c.lead}</p>
+  </section>
+
+  <div class="q wrap">
+    <div class="q__main">
+      {/* Шаг 1: что нужно (можно несколько) */}
+      <section class="q__step" id="choose" aria-labelledby="choose-h">
+        <h2 id="choose-h"><span class="q__n">1</span>{c.step1.h}</h2>
+        <p class="note">{c.step1.hint}</p>
+        {c.groups.map((g) => (
+          <div class="q__group">
+            <h3>{g.name}</h3>
+            <div class="q__chips">
+              {g.items.map((id) => (
+                <button type="button" class="chip" data-svc={id} aria-pressed="false" aria-controls={`p-${id}`}>
+                  <span class="chip__n">{c.svc[id as keyof typeof c.svc]}</span>
+                  <span class="chip__p">{svcPrice[id]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* Шаг 2: настройки выбранных услуг */}
+      <section class="q__step" id="options" aria-labelledby="opt-h">
+        <h2 id="opt-h"><span class="q__n">2</span>{c.step2.h}</h2>
+        <p class="note q__nothing">{c.step2.hint}</p>
+
+        <fieldset class="pn" id="p-site" data-panel="site" hidden>
+          <legend class="pn__h">{c.svc.site}</legend>
+          <button type="button" class="pn__x" data-remove="site">{c.remove}</button>
+          <p class="pn__sub">{c.siteTypes.h}</p>
+          <div class="types" role="radiogroup">
+            {order.map((t, i) => (
+              <label class="ty">
+                <input type="radio" name="site-type" value={t} checked={t === 'landing'} />
+                <span class="ty__n">{c.siteTypes[t].name}</span>
+                <span class="ty__p">{from(T.site.types[t].base)}</span>
+                <span class="ty__h">{c.siteTypes[t].hint}</span>
+              </label>
+            ))}
+          </div>
+          <Stepper f="site.pages" label={f.pages.label} hint={f.pages.hint(1, plus(T.site.page))} value={1} min={1} limit={T.site.maxPages} minus={f.minus} plus={f.plus} />
+          <Stepper f="site.langs" label={f.langs.label} hint={f.langs.hint(plus(T.site.lang))} value={0} min={0} limit={T.site.maxLangs} minus={f.minus} plus={f.plus} />
+          <Stepper f="site.pics" label={f.pics.label} hint={f.pics.hint(plus(T.site.pics))} value={0} min={0} limit={T.site.maxPics} step={T.site.picsStep} minus={f.minus} plus={f.plus} />
+          <label class="ck"><input type="checkbox" data-f="site.bot" /><span>{f.bot.label}</span><b>{plus(T.site.bot)}</b></label>
+          <label class="ck"><input type="checkbox" data-f="site.urgent" /><span>{f.urgent.label}</span><b>+25{lang === 'ru' ? `${NB}%` : '%'}</b></label>
+          <label class="ck"><input type="checkbox" data-f="site.care" /><span>{f.care.label}<small>{f.care.hint}</small></span><b>{eur(T.site.care)}/{lang === 'ru' ? 'мес' : 'mo'}</b></label>
+        </fieldset>
+
+        {(['calc', 'dash', 'bot'] as const).map((id) => (
+          <fieldset class="pn" id={`p-${id}`} data-panel={id} hidden>
+            <legend class="pn__h">{c.svc[id]}</legend>
+            <button type="button" class="pn__x" data-remove={id}>{c.remove}</button>
+            <p class="pn__about">{c.about[id]}</p>
+          </fieldset>
+        ))}
+
+        <fieldset class="pn" id="p-ai" data-panel="ai" hidden>
+          <legend class="pn__h">{c.svc.ai}</legend>
+          <button type="button" class="pn__x" data-remove="ai">{c.remove}</button>
+          <p class="pn__about">{c.about.ai}</p>
+          <Stepper f="ai.extra" label={f.aiExtra.label} hint={f.aiExtra.hint(plus(T.ai.extra))} value={0} min={0} limit={T.ai.maxExtra} minus={f.minus} plus={f.plus} />
+        </fieldset>
+
+        <fieldset class="pn" id="p-video" data-panel="video" hidden>
+          <legend class="pn__h">{c.svc.video}</legend>
+          <button type="button" class="pn__x" data-remove="video">{c.remove}</button>
+          <p class="pn__about">{c.about.video}</p>
+          <p class="pn__sub">{f.seconds.label}</p>
+          <div class="seg" role="radiogroup" aria-label={f.seconds.label}>
+            {[15, 30, 45, 60].map((s) => (
+              <label><input type="radio" name="video-sec" value={s} checked={s === 15} /><span>{s}{NB}{lang === 'ru' ? 'с' : 's'}<small>{s === 15 ? eur(T.video.base) : plus((s / 15 - 1) * T.video.per15)}</small></span></label>
+            ))}
+            <label><input type="radio" name="video-sec" value="75" /><span>{f.seconds.more}</span></label>
+          </div>
+          <label class="ck"><input type="checkbox" data-f="video.wide" /><span>{f.wide.label}</span><b>{plus(T.video.wide)}</b></label>
+        </fieldset>
+
+        <fieldset class="pn" id="p-cert" data-panel="cert" hidden>
+          <legend class="pn__h">{c.svc.cert}</legend>
+          <button type="button" class="pn__x" data-remove="cert">{c.remove}</button>
+          <p class="pn__about">{c.about.cert}</p>
+          <Stepper f="cert.variants" label={f.variants.label} hint={f.variants.hint(plus(T.cert.variant))} value={0} min={0} limit={T.cert.maxTotal - 1} minus={f.minus} plus={f.plus} />
+          <Stepper f="cert.langs" label={f.certLangs.label} hint={f.certLangs.hint(plus(T.cert.lang))} value={0} min={0} limit={T.cert.maxLangs} minus={f.minus} plus={f.plus} />
+        </fieldset>
+
+        <fieldset class="pn" id="p-pack" data-panel="pack" hidden>
+          <legend class="pn__h">{c.svc.pack}</legend>
+          <button type="button" class="pn__x" data-remove="pack">{c.remove}</button>
+          <p class="pn__about">{c.about.pack}</p>
+          <Stepper f="pack.extra" label={f.packExtra.label} hint={f.packExtra.hint(plus(T.pack.extra))} value={0} min={0} limit={T.pack.maxTotal - 1} minus={f.minus} plus={f.plus} />
+        </fieldset>
+
+        <fieldset class="pn" id="p-print" data-panel="print" hidden>
+          <legend class="pn__h">{c.svc.print}</legend>
+          <button type="button" class="pn__x" data-remove="print">{c.remove}</button>
+          <p class="pn__about">{c.about.print}</p>
+          <Stepper f="print.layouts" label={f.layouts.label} hint={f.layouts.hint(eur(T.print.per))} value={1} min={1} limit={T.print.max} minus={f.minus} plus={f.plus} />
+        </fieldset>
+
+        <fieldset class="pn" id="p-text" data-panel="text" hidden>
+          <legend class="pn__h">{c.svc.text}</legend>
+          <button type="button" class="pn__x" data-remove="text">{c.remove}</button>
+          <p class="pn__about">{c.about.text}</p>
+          <div class="seg" role="radiogroup" aria-label={c.svc.text}>
+            <label><input type="radio" name="text-kind" value="short" checked /><span>{f.textKind.short}<small>{eur(T.text.short)}</small></span></label>
+            <label><input type="radio" name="text-kind" value="full" /><span>{f.textKind.full}<small>{eur(T.text.full)}</small></span></label>
+          </div>
+          <p class="pn__tr">{c.about.textTr}</p>
+        </fieldset>
+      </section>
+    </div>
+
+    {/* Ваш расчёт: справа на ПК, после настроек на телефоне */}
+    <aside class="sum" id="estimate" aria-labelledby="sum-h">
+      <h2 id="sum-h">{c.sum.h}</h2>
+      <div class="sum__body" aria-live="polite">
+        <p class="note">{c.sum.empty}</p>
+      </div>
+    </aside>
+  </div>
+
+  {/* Форма заявки (бриф §9): имя, e-mail или Telegram, сообщение + расчёт сам, галочка согласия (не отмечена) */}
+  <section class="req wrap" id="request" aria-labelledby="req-h">
+    <div class="req__main">
+      <h2 id="req-h">{r.h}</h2>
+      <p class="req__lead">{r.lead}</p>
+
+      <form class="fm" novalidate>
+        <div class="fm__calc">
+          <p class="fm__calc-h">{r.calcLabel}</p>
+          <div class="fm__calc-b" aria-live="polite"><p class="note">{r.calcEmpty}</p></div>
+        </div>
+
+        <div class="fm__row">
+          <label for="f-name">{r.name} <span aria-hidden="true">*</span></label>
+          <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="f-name-e" />
+          <p class="fm__err" id="f-name-e" hidden></p>
+        </div>
+        <div class="fm__row">
+          <label for="f-contact">{r.contact} <span aria-hidden="true">*</span></label>
+          <input id="f-contact" name="contact" type="text" autocomplete="email" inputmode="email" maxlength="120" required aria-describedby="f-contact-h f-contact-e" />
+          <p class="fm__hint" id="f-contact-h">{r.contactHint}</p>
+          <p class="fm__err" id="f-contact-e" hidden></p>
+        </div>
+        <div class="fm__row">
+          <label for="f-msg">{r.message}</label>
+          <textarea id="f-msg" name="message" rows="4" maxlength="1000" aria-describedby="f-msg-h"></textarea>
+          <p class="fm__hint" id="f-msg-h">{r.messageHint}</p>
+        </div>
+        {/* ловушка для ботов: людям не видна */}
+        <div class="fm__trap" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+
+        <div class="fm__row">
+          <label class="fm__ok">
+            <input id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-e" />
+            <span>{r.consentA}<a href={privacy} target="_blank" rel="noopener">{r.consentLink}</a>{r.consentB}</span>
+          </label>
+          <p class="fm__err" id="f-consent-e" hidden></p>
+        </div>
+
+        <p class="fm__err fm__err--calc" hidden></p>
+        <button class="btn fm__send" type="submit">{r.send}</button>
+        <p class="note fm__reply">{c.sum.reply}</p>
+      </form>
+
+      <div class="fm__done" tabindex="-1" hidden>
+        <p class="fm__done-h"></p>
+        <p class="fm__done-p"></p>
+        <p class="fm__done-links" hidden><a href={EXT.telegram} target="_blank" rel="noopener">Telegram @Novirinka</a> · <a href={`mailto:${EXT.email}`}>{EXT.email}</a><br /><a href={EXT.bot} target="_blank" rel="noopener">{lang === 'ru' ? 'Или спросите бота' : 'Or ask the bot'} @NovirinkaBot</a></p>
+        <button type="button" class="btn btn--ghost fm__again">{r.again}</button>
+      </div>
+    </div>
+
+    <aside class="req__side">
+      <h3>{r.nextH}</h3>
+      <ol>{r.next.map((t) => <li>{t}</li>)}</ol>
+      <p class="req__direct">{r.direct}</p>
+      <p><a href={EXT.telegram} target="_blank" rel="noopener">Telegram @Novirinka</a><br /><a href={`mailto:${EXT.email}`}>{EXT.email}</a><br /><a href={EXT.bot} target="_blank" rel="noopener">{lang === 'ru' ? 'Или спросите бота' : 'Or ask the bot'} @NovirinkaBot</a></p>
+    </aside>
+  </section>
+
+  {/* Телефон: итог всегда под рукой */}
+  <div class="bar" hidden>
+    <span class="bar__t"></span>
+    <a class="btn btn--ghost bar__b" href="#estimate">{c.sum.bar}</a>
+  </div>
+</Base>
+
+<style>
+  .qh { padding: clamp(190px, 26vh, 240px) 0 clamp(28px, 4vw, 44px); text-align: center; }
+  .qh h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); }
+  .qh__lead { margin: 18px auto 0; max-width: 52ch; font-size: clamp(1.02rem, 1.5vw, 1.15rem); color: var(--ink); }
+
+  .q { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: clamp(28px, 4vw, 56px); align-items: start; padding-bottom: clamp(48px, 7vw, 90px); }
+  .q__step + .q__step { margin-top: clamp(40px, 5vw, 60px); }
+  .q__step h2 { display: flex; align-items: center; gap: 14px; font-size: clamp(1.5rem, 2.6vw, 2rem); color: var(--gold-light); margin-bottom: 6px; }
+  .q__n { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--gold); font: 600 1rem/1 var(--f-text); color: var(--gold-light); }
+  .q__group { margin-top: 24px; }
+  .q__group h3 { font: 400 0.9rem/1.3 var(--f-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  :lang(ru) .q__group h3 { letter-spacing: 0.05em; }
+  .q__chips { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  /* кнопка-выбор услуги */
+  .chip { display: inline-flex; align-items: baseline; gap: 10px; min-height: 48px; padding: 0.7em 1.15em; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: rgba(6, 11, 29, 0.45); color: var(--ink); font: 500 0.98rem/1.25 var(--f-text); text-align: left;
+    transition: background 0.3s var(--ease-out), border-color 0.3s, color 0.3s, transform 0.15s var(--ease-out); }
+  .chip__p { font-size: 0.84rem; color: var(--gold-light); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chip::before { content: ''; align-self: center; width: 14px; height: 14px; flex: none; border-radius: 50%; border: 1px solid var(--gold); transition: background 0.3s, box-shadow 0.3s; }
+  .chip:hover { border-color: var(--gold-light); }
+  .chip:active { transform: scale(0.98); }
+  .chip[aria-pressed='true'] { background: linear-gradient(100deg, rgba(201, 166, 90, 0.22), rgba(243, 220, 154, 0.12)); border-color: var(--gold-light); color: #fff; }
+  .chip[aria-pressed='true']::before { background: var(--gold-light); box-shadow: 0 0 10px rgba(243, 220, 154, 0.7); }
+
+  /* панель настроек услуги */
+  .q__nothing { margin-top: 10px; }
+  .pn { position: relative; margin: 18px 0 0; padding: 20px clamp(16px, 2.4vw, 26px) 10px; border: 1px solid var(--line-soft); border-radius: 14px; background: rgba(6, 11, 29, 0.5); min-width: 0; }
+  .pn__h { float: left; width: 100%; padding: 0 90px 0 0; margin-bottom: 6px; font: 400 1.25rem/1.3 var(--f-head); color: var(--gold-light); }
+  .pn__h + * { clear: both; }
+  .pn__x { position: absolute; top: 16px; right: 16px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-soft); background: transparent;
+    color: var(--ink-soft); font: 500 0.84rem/1 var(--f-text); cursor: pointer; }
+  .pn__x:hover { color: var(--gold-light); border-color: var(--gold); }
+  .pn__about { color: var(--ink-soft); padding-bottom: 12px; }
+  .pn__tr { padding: 14px 0; border-top: 1px solid var(--line-soft); color: var(--gold-light); }
+  .pn__sub { margin: 8px 0 10px; font-size: 0.86rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+  :lang(ru) .pn__sub { letter-spacing: 0.04em; }
+
+  /* виды сайта — карточки-радио */
+  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .ty { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 14px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line-soft); background: rgba(6, 11, 29, 0.4); transition: border-color 0.25s, background 0.25s; }
+  .ty input { position: absolute; opacity: 0; pointer-events: none; }
+  .ty__n { color: var(--ink); font-weight: 500; }
+  .ty__p { color: var(--gold-light); font-size: 0.88rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ty__h { grid-column: 1 / -1; font-size: 0.84rem; line-height: 1.45; color: var(--ink-soft); }
+  .ty:hover { border-color: var(--line); }
+  .ty:has(input:checked) { border-color: var(--gold-light); background: linear-gradient(120deg, rgba(201, 166, 90, 0.18), rgba(6, 11, 29, 0.4)); box-shadow: inset 0 0 0 1px rgba(243, 220, 154, 0.25); }
+  .ty:has(input:focus-visible) { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+
+  /* переключатель-полоска (длина видео, вид текста) */
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .seg label { position: relative; cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span { display: grid; justify-items: center; min-width: 76px; min-height: 48px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line-soft);
+    background: rgba(6, 11, 29, 0.4); color: var(--ink); font-weight: 500; text-align: center; transition: border-color 0.25s, background 0.25s; }
+  .seg small { font-size: 0.78rem; font-weight: 400; color: var(--gold-light); }
+  .seg input:checked + span { border-color: var(--gold-light); background: linear-gradient(120deg, rgba(201, 166, 90, 0.2), rgba(6, 11, 29, 0.4)); }
+  .seg input:focus-visible + span { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+
+  /* галочки-доплаты */
+  .ck { display: grid; grid-template-columns: 24px 1fr auto; gap: 12px; align-items: start; padding: 14px 0; border-top: 1px solid var(--line-soft); cursor: pointer; }
+  .ck input { appearance: none; width: 22px; height: 22px; margin: 2px 0 0; border-radius: 6px; border: 1px solid var(--gold); background: rgba(6, 11, 29, 0.5); cursor: pointer; display: grid; place-items: center; }
+  .ck input::after { content: ''; width: 10px; height: 6px; border-left: 2px solid var(--night-1); border-bottom: 2px solid var(--night-1); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+  .ck input:checked { background: var(--gold-light); border-color: var(--gold-light); }
+  .ck input:checked::after { opacity: 1; }
+  .ck span { color: var(--ink); }
+  .ck small { display: block; font-size: 0.84rem; color: var(--ink-soft); }
+  .ck b { font-weight: 600; color: var(--gold-light); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* Ваш расчёт */
+  .sum { position: sticky; top: 118px; padding: 22px clamp(18px, 2.4vw, 26px) 24px; border: 1px solid var(--line); border-radius: 16px;
+    background: linear-gradient(180deg, rgba(10, 20, 52, 0.88), rgba(6, 11, 29, 0.9)); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7); }
+  .sum h2 { font-size: 1.45rem; color: var(--gold-light); margin-bottom: 12px; }
+  .sum :global(.sl) { padding: 12px 0; border-top: 1px solid var(--line-soft); }
+  .sum :global(.sl__h) { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; color: var(--ink); }
+  .sum :global(.sl__a) { color: var(--gold-light); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sum :global(.sl ul) { list-style: none; margin: 4px 0 0; padding: 0; }
+  .sum :global(.sl li) { display: flex; justify-content: space-between; gap: 12px; font-size: 0.88rem; color: var(--ink-soft); }
+  .sum :global(.sl li span:last-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sum :global(.sl__d) { margin-top: 4px; font-size: 0.84rem; color: var(--silver); }
+  .sum :global(.sl__w) { margin-top: 4px; font-size: 0.88rem; color: #ffcf9a; }
+  .sum :global(.sl__w.bad) { color: #ffb4a8; }
+  .sum :global(.tot) { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .sum :global(.tot__row) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .sum :global(.tot__l) { font: 400 1.1rem/1.2 var(--f-head); color: var(--ink); }
+  .sum :global(.tot__v) { font: 400 clamp(2rem, 3.4vw, 2.5rem)/1.1 var(--f-head); white-space: nowrap; font-variant-numeric: tabular-nums;
+    background: linear-gradient(100deg, var(--gold) 0%, var(--gold-light) 40%, var(--silver) 60%, var(--gold-light) 80%, var(--gold) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sum :global(.tot__v.glint) { animation: tot-glint 0.7s var(--ease-out); }
+  .sum :global(.tot__usd) { margin-top: 2px; font-size: 0.86rem; color: var(--ink-soft); text-align: right; }
+  .sum :global(.tot__over) { font: 400 1.25rem/1.35 var(--f-head); color: var(--gold-light); }
+  .sum :global(.extra) { margin-top: 12px; display: grid; gap: 6px; font-size: 0.86rem; color: var(--ink-soft); }
+  .sum :global(.extra b) { color: var(--ink); font-weight: 600; }
+  .sum :global(.disc) { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line-soft); background: rgba(6, 11, 29, 0.5); font-size: 0.88rem; color: var(--ink); }
+  .sum :global(.sum__cta) { width: 100%; margin-top: 16px; }
+  .sum :global(.sum__cta[aria-disabled='true']) { opacity: 0.45; pointer-events: none; }
+  .sum :global(.sum__reply) { margin-top: 8px; text-align: center; font-size: 0.84rem; }
+  @keyframes tot-glint { 0% { filter: brightness(1.6) drop-shadow(0 0 10px rgba(243, 220, 154, 0.8)); } 100% { filter: none; } }
+  @media (prefers-reduced-motion: reduce) { .sum :global(.tot__v.glint) { animation: none; } }
+
+  .req { padding: clamp(40px, 6vw, 80px) 0 clamp(80px, 10vw, 140px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .req h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); color: var(--gold-light); margin-bottom: 8px; }
+  .req__lead { color: var(--ink-soft); margin-bottom: 22px; }
+
+  .fm { display: grid; gap: 18px; }
+  .fm[hidden], .fm__done[hidden] { display: none; }
+  .fm__calc { padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(6, 11, 29, 0.5); }
+  .fm__calc-h { font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+  :lang(ru) .fm__calc-h { letter-spacing: 0.04em; }
+  .fm__calc :global(ul) { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 0.94rem; }
+  .fm__calc :global(li) { display: flex; justify-content: space-between; gap: 12px; }
+  .fm__calc :global(li b) { font-weight: 600; color: var(--gold-light); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .fm__calc :global(.fm__calc-t) { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); font-weight: 600; }
+  .fm__row { display: grid; gap: 6px; }
+  .fm__row > label { color: var(--ink); font-weight: 500; }
+  .fm__row > label span { color: var(--gold); }
+  .fm input[type='text'], .fm textarea {
+    width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line-soft); background: rgba(6, 11, 29, 0.6); color: var(--ink);
+    font: 400 max(16px, 1rem)/1.5 var(--f-text); transition: border-color 0.2s, box-shadow 0.2s; }
+  .fm textarea { resize: vertical; min-height: 110px; }
+  .fm input[type='text']:focus, .fm textarea:focus { outline: none; border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(243, 220, 154, 0.18); }
+  .fm [aria-invalid='true'] { border-color: #e0796a !important; }
+  .fm__hint { font-size: 0.84rem; color: var(--ink-soft); }
+  .fm__err { font-size: 0.88rem; color: #ffb4a8; }
+  .fm__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .fm__ok { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; cursor: pointer; font-size: 0.94rem; color: var(--ink); }
+  .fm__ok input { appearance: none; width: 22px; height: 22px; margin: 2px 0 0; border-radius: 6px; border: 1px solid var(--gold); background: rgba(6, 11, 29, 0.5); cursor: pointer; display: grid; place-items: center; }
+  .fm__ok input::after { content: ''; width: 10px; height: 6px; border-left: 2px solid var(--night-1); border-bottom: 2px solid var(--night-1); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+  .fm__ok input:checked { background: var(--gold-light); border-color: var(--gold-light); }
+  .fm__ok input:checked::after { opacity: 1; }
+  .fm__ok input[aria-invalid='true'] { box-shadow: 0 0 0 2px #e0796a; }
+  .fm__send { justify-self: start; min-width: 220px; }
+  .fm__send[aria-busy='true'] { opacity: 0.7; pointer-events: none; }
+  .fm__reply { margin-top: -8px; }
+  .fm__done { padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: rgba(6, 11, 29, 0.6); display: grid; gap: 12px; justify-items: start; }
+  .fm__done:focus { outline: none; }
+  .fm__done-h { font: 400 clamp(1.3rem, 2.4vw, 1.7rem)/1.3 var(--f-head); color: var(--gold-light); }
+  .fm__done.fail .fm__done-h { color: #ffcf9a; }
+
+  .req__side { position: sticky; top: 120px; padding: 20px 22px; border: 1px solid var(--line-soft); border-radius: 14px; background: rgba(6, 11, 29, 0.45); }
+  .req__side h3 { font-size: 1.2rem; color: var(--gold-light); margin-bottom: 10px; }
+  .req__side ol { margin: 0 0 16px; padding-left: 1.3em; display: grid; gap: 8px; color: var(--ink); font-size: 0.94rem; }
+  .req__side li::marker { color: var(--gold); font-weight: 600; }
+  .req__direct { padding-top: 14px; border-top: 1px solid var(--line-soft); color: var(--ink-soft); font-size: 0.9rem; }
+  @media (max-width: 900px) { .req { grid-template-columns: 1fr; } .req__side { position: static; } }
+  @media (max-width: 640px) { .fm__send { width: 100%; } }
+
+  /* нижняя полоска с итогом — только телефон */
+  .bar { position: fixed; z-index: 55; left: calc(var(--frame) + 8px); right: calc(var(--frame) + 8px); bottom: calc(var(--frame) + 8px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(8, 16, 42, 0.94); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+  .bar[hidden] { display: none; }
+  .bar__t { font: 400 1.15rem/1.2 var(--f-head); color: var(--gold-light); font-variant-numeric: tabular-nums; }
+  .bar__b { min-height: 42px; padding: 0.5em 1.2em; }
+
+  @media (min-width: 901px) { .bar { display: none !important; } }
+  @media (max-width: 900px) {
+    .q { grid-template-columns: 1fr; }
+    .sum { position: static; }
+  }
+  @media (max-width: 640px) {
+    .types { grid-template-columns: 1fr; }
+    .chip { width: 100%; justify-content: flex-start; }
+    .chip__p { margin-left: auto; }
+    .ck { grid-template-columns: 24px 1fr; }
+    .ck b { grid-column: 2; }
+  }
+</style>
+
+<script>
+  import { calcQuote, type QuoteInput, type Result, type ServiceId, type SiteType } from '../lib/quote-calc';
+  import { TARIFFS as T, USD } from '../content/tariffs';
+  import { quote as EN } from '../content/quote.en';
+  import { quote as RU } from '../content/quote.ru';
+
+  const lang = document.documentElement.lang === 'ru' ? 'ru' : 'en';
+  const c = lang === 'ru' ? RU : EN;
+  const NB = ' ';
+  const eur = (n: number) => (lang === 'ru' ? `${n.toLocaleString('ru-RU')}${NB}€` : `€${n.toLocaleString('en-US')}`);
+  const usd = (n: number) => (lang === 'ru' ? `≈${NB}${n.toLocaleString('ru-RU')}${NB}$` : `≈${NB}$${n.toLocaleString('en-US')}`);
+  const [y, m, d] = USD.date.split('-').map(Number);
+  const rateDate = lang === 'ru' ? `${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${y}`
+    : new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  const $ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<E>(s);
+  const $$ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<E>(s)];
+  const chips = $$<HTMLButtonElement>('.chip');
+  const body = $('.sum__body')!;
+  const bar = $('.bar')!, barT = $('.bar__t')!;
+  const val = (f: string) => $<HTMLInputElement>(`.st[data-f="${f}"] .st__i`)!.value;
+  const chk = (f: string) => $<HTMLInputElement>(`input[data-f="${f}"]`)!.checked;
+  const radio = (name: string) => $<HTMLInputElement>(`input[name="${name}"]:checked`)!.value;
+
+  const picked = () => new Set(chips.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.svc as ServiceId));
+
+  function read(): QuoteInput {
+    const s = picked(), q: QuoteInput = {};
+    if (s.has('site')) q.site = { type: radio('site-type') as SiteType, pages: val('site.pages'), langs: val('site.langs'), pics: val('site.pics'), bot: chk('site.bot'), urgent: chk('site.urgent'), care: chk('site.care') };
+    if (s.has('calc')) q.calc = true;
+    if (s.has('dash')) q.dash = true;
+    if (s.has('bot')) q.bot = true;
+    if (s.has('ai')) q.ai = { extra: val('ai.extra') };
+    if (s.has('video')) q.video = { seconds: radio('video-sec'), wide: chk('video.wide') };
+    if (s.has('cert')) q.cert = { variants: val('cert.variants'), langs: val('cert.langs') };
+    if (s.has('pack')) q.pack = { extra: val('pack.extra') };
+    if (s.has('print')) q.print = { layouts: val('print.layouts') };
+    if (s.has('text')) q.text = { full: radio('text-kind') === 'full' };
+    return q;
+  }
+
+  const el = (tag: string, cls?: string, text?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const daysText = (dd: readonly [number, number]) => c.sum.days(dd[0], dd[1]);
+  // поле с ошибкой → подсказка прямо под ним
+  const FIELD: Record<string, string> = { 'site.pages': 'site.pages', 'site.langs': 'site.langs', 'site.pics': 'site.pics', 'ai.extra': 'ai.extra',
+    'cert.variants': 'cert.variants', 'cert.langs': 'cert.langs', 'pack.extra': 'pack.extra', 'print.layouts': 'print.layouts' };
+
+  let lastTotal: number | null = null;
+  let last: Result;
+
+  function render() {
+    const r = calcQuote(read());
+    last = r;
+    // ошибки у полей
+    $$('.st').forEach((st) => { st.querySelector('.st__i')!.removeAttribute('aria-invalid'); (st.querySelector('.st__err') as HTMLElement).hidden = true; });
+    r.lines.filter((l) => l.state === 'invalid' && l.invalid).forEach((l) => {
+      const st = $(`.st[data-f="${FIELD[`${l.id}.${l.invalid!.field}`]}"]`);
+      if (!st) return;
+      st.querySelector('.st__i')!.setAttribute('aria-invalid', 'true');
+      const e = st.querySelector('.st__err') as HTMLElement; e.textContent = c.sum.invalid(l.invalid!.min, l.invalid!.max); e.hidden = false;
+    });
+
+    $('.q__nothing')!.hidden = r.state !== 'empty';
+    body.replaceChildren();
+    if (r.state === 'empty') { body.append(el('p', 'note', c.sum.empty)); bar.hidden = true; lastTotal = null; return; }
+
+    for (const l of r.lines) {
+      const box = el('div', 'sl');
+      const h = el('div', 'sl__h'); h.append(el('span', '', c.svc[l.id]), el('span', 'sl__a', l.amount != null ? eur(l.amount) : '—'));
+      box.append(h);
+      if (l.state === 'ok') {
+        const shown = l.parts.filter((p) => p.key !== l.id && p.key !== 'print');
+        if (shown.length) {
+          const ul = el('ul');
+          const others = l.parts.filter((p) => p.key !== 'site.urgent').reduce((s, p) => s + p.amount, 0);
+          for (const p of shown) {
+            const name = p.key.startsWith('site.') && p.key.slice(5) in T.site.types ? c.siteTypes[p.key.slice(5) as SiteType].name : c.parts[p.key]?.(p.qty ?? 1) ?? p.key;
+            const amt = p.key === 'site.urgent' ? l.amount! - Math.round(others) : Math.round(p.amount);
+            const li = el('li'); li.append(el('span', '', name), el('span', '', p === l.parts[0] ? eur(amt) : `+${eur(amt)}`)); ul.append(li);
+          }
+          box.append(ul);
+        }
+        if (l.days) box.append(el('p', 'sl__d', daysText(l.days)));
+        if (l.id === 'text') box.append(el('p', 'sl__d', c.about.textTr));
+      } else if (l.state === 'over') box.append(el('p', 'sl__w', c.sum.overLine));
+      else if (l.invalid) box.append(el('p', 'sl__w bad', c.sum.invalid(l.invalid.min, l.invalid.max)));
+      body.append(box);
+    }
+
+    const tot = el('div', 'tot');
+    if (r.state === 'ok') {
+      const row = el('div', 'tot__row'); const v = el('span', 'tot__v', eur(r.total!));
+      row.append(el('span', 'tot__l', c.sum.total), v); tot.append(row, el('p', 'tot__usd', `${usd(r.usd!)}, ${c.sum.usd(rateDate)}`));
+      if (lastTotal !== null && lastTotal !== r.total) requestAnimationFrame(() => v.classList.add('glint'));
+      lastTotal = r.total; barT.textContent = `${c.sum.total}: ${eur(r.total!)}`;
+    } else {
+      const bad = r.lines.find((l) => l.state === 'invalid')?.invalid;
+      tot.append(el('p', 'tot__over', r.state === 'over' ? c.sum.over : bad ? c.sum.invalid(bad.min, bad.max) : '—'));
+      lastTotal = null; barT.textContent = r.state === 'over' ? c.sum.overLine : '—';
+    }
+    body.append(tot);
+
+    const ex = el('div', 'extra');
+    if (r.monthly) { const p = el('p'); p.append(el('b', '', `${c.sum.care}: ${eur(r.monthly)}`), document.createTextNode(` ${c.sum.perMonth}`)); ex.append(p); }
+    if (r.hosting) ex.append(el('p', '', c.sum.hosting));
+    if (r.lines.some((l) => l.days)) ex.append(el('p', '', c.sum.daysNote));
+    if (ex.childElementCount) body.append(ex);
+    body.append(el('p', 'disc', c.sum.disclaimer));
+    const cta = el('a', 'btn sum__cta', c.sum.cta) as HTMLAnchorElement; cta.href = '#request';
+    if (r.state === 'invalid') cta.setAttribute('aria-disabled', 'true');
+    body.append(cta, el('p', 'note sum__reply', c.sum.reply));
+    updateBar();
+    formCalc(r);
+  }
+
+  // ── Форма заявки ───────────────────────────────────────────────────────────
+  // Адрес приёмщика (воркер, этап 4) задаётся при сборке: PUBLIC_FORM_URL=https://…/form npm run build
+  const FORM_URL: string = import.meta.env.PUBLIC_FORM_URL || '';
+  const R = c.request;
+  const form = $<HTMLFormElement>('.fm')!;
+  const calcBox = $('.fm__calc-b')!;
+  const done = $('.fm__done')!;
+
+  // расчёт словами — он же уходит в заявке (на языке посетителя; воркер пересчитает сумму сам)
+  function quoteLines(r: Result): string[] {
+    if (r.state === 'empty') return [];
+    const out = r.lines.map((l) => `${c.svc[l.id]}: ${l.amount != null ? eur(l.amount) : c.sum.overLine}`);
+    if (r.state === 'ok') out.push(`${c.sum.total}: ${eur(r.total!)} (${usd(r.usd!)})`);
+    if (r.monthly) out.push(`${c.sum.care}: ${eur(r.monthly)} ${c.sum.perMonth}`);
+    return out;
+  }
+  function formCalc(r: Result) {
+    calcBox.replaceChildren();
+    if (r.state === 'empty') { calcBox.append(el('p', 'note', R.calcEmpty)); return; }
+    const ul = el('ul');
+    for (const l of r.lines) { const li = el('li'); li.append(el('span', '', c.svc[l.id]), el('b', '', l.amount != null ? eur(l.amount) : '—')); ul.append(li); }
+    calcBox.append(ul);
+    if (r.state === 'ok') { const t = el('li', 'fm__calc-t'); t.append(el('span', '', c.sum.total), el('b', '', eur(r.total!))); ul.append(t); }
+    else if (r.state === 'over') calcBox.append(el('p', 'note', R.calcOver));
+    else calcBox.append(el('p', 'fm__err', R.errCalc));
+  }
+
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const TG = /^(?:@|(?:https?:\/\/)?t\.me\/)?[A-Za-z][A-Za-z0-9_]{4,31}$/;
+  function setErr(input: HTMLInputElement, msg: string) {
+    const e = $(`#${input.id}-e`)!;
+    if (msg) { input.setAttribute('aria-invalid', 'true'); e.textContent = msg; e.hidden = false; }
+    else { input.removeAttribute('aria-invalid'); e.hidden = true; }
+    return !msg;
+  }
+  const fName = $<HTMLInputElement>('#f-name')!, fContact = $<HTMLInputElement>('#f-contact')!, fMsg = $<HTMLTextAreaElement>('#f-msg')!;
+  const fConsent = $<HTMLInputElement>('#f-consent')!, fTrap = $<HTMLInputElement>('input[name="website"]')!;
+  const calcErr = $('.fm__err--calc')!, send = $<HTMLButtonElement>('.fm__send')!;
+  const checkName = () => setErr(fName, fName.value.trim() ? '' : R.errName);
+  const checkContact = () => { const v = fContact.value.trim(); return setErr(fContact, EMAIL.test(v) || TG.test(v) ? '' : R.errContact); };
+  const checkConsent = () => setErr(fConsent, fConsent.checked ? '' : R.errConsent);
+  // Подсказка исчезает, пока человек печатает (а не при уходе из поля): иначе при нажатии «Отправить»
+  // подсказка пропадала, кнопка прыгала вверх и клик уходил мимо (найдено прогоном 11.12).
+  // При уходе из поля проверяем, только если человек идёт не к кнопке «Отправить».
+  for (const [inp, check] of [[fName, checkName], [fContact, checkContact]] as const) {
+    inp.addEventListener('input', () => { if (inp.getAttribute('aria-invalid')) check(); });
+    inp.addEventListener('blur', (e) => { if (inp.value && e.relatedTarget !== send) check(); });
+  }
+  fConsent.addEventListener('change', checkConsent);
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const okName = checkName(), okContact = checkContact(), okConsent = checkConsent();
+    const r = last;
+    const okCalc = r.state !== 'invalid';
+    calcErr.textContent = okCalc ? '' : R.errCalc; calcErr.hidden = okCalc;
+    if (!(okName && okContact && okConsent && okCalc)) {
+      ([[okName, fName], [okContact, fContact], [okConsent, fConsent]] as const).find(([ok]) => !ok)?.[1].focus();
+      return;
+    }
+    send.setAttribute('aria-busy', 'true'); send.textContent = R.sending;
+    const payload = {
+      lang, name: fName.value.trim(), contact: fContact.value.trim(), message: fMsg.value.trim(),
+      quote: quoteLines(r).join('\n'), calc: read(), total: r.total, consent: true, website: fTrap.value,
+    };
+    let ok = false;
+    if (FORM_URL) {
+      try {
+        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 15000);
+        const res = await fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl.signal });
+        clearTimeout(tm);
+        ok = res.ok && (await res.json().catch(() => ({}))).ok === true;
+      } catch { ok = false; }
+    }
+    send.removeAttribute('aria-busy'); send.textContent = R.send;
+    form.hidden = true; done.hidden = false; done.classList.toggle('fail', !ok);
+    $('.fm__done-h')!.textContent = ok ? R.okH : R.failH;
+    $('.fm__done-p')!.textContent = ok ? R.okP : R.failP;
+    $('.fm__done-links')!.hidden = ok;
+    if (ok) form.reset();
+    done.focus();
+  });
+  $('.fm__again')!.addEventListener('click', () => { done.hidden = true; form.hidden = false; fName.focus(); });
+
+  // «Отправить этот расчёт» → к форме, курсор в поле имени
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('.sum__cta');
+    if (a) setTimeout(() => fName.focus({ preventScroll: true }), 400);
+  });
+
+  // выбор услуги
+  function setPicked(id: string, on: boolean) {
+    const b = chips.find((x) => x.dataset.svc === id)!;
+    b.setAttribute('aria-pressed', String(on));
+    const p = $(`[data-panel="${id}"]`)!; p.hidden = !on;
+    render();
+    return p;
+  }
+  // настройки открываются СРАЗУ ПОД кнопкой услуги (а не в шаге 2 ниже экрана),
+  // чтобы было видно, откуда цена: «Сайт от 60 €» → под кнопкой выбран вид сайта и его цена.
+  chips.forEach((b) => {
+    const p = $(`[data-panel="${b.dataset.svc}"]`);
+    if (p) b.closest('.q__group')!.append(p);
+  });
+  $('#options')!.hidden = true;
+  chips.forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    const p = setPicked(b.dataset.svc!, on);
+    // мягко показать, что настройки появились (на ноутбуке с низким окном они могут уйти за край)
+    // кнопка встаёт сразу под шапкой, настройки — под ней (13.12: «nearest» уводил кнопку под шапку)
+    if (on) scrollTo({ top: b.getBoundingClientRect().top + scrollY - (innerWidth <= 640 ? 90 : 112), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
+  $$<HTMLButtonElement>('[data-remove]').forEach((b) => b.addEventListener('click', () => {
+    setPicked(b.dataset.remove!, false);
+    chips.find((x) => x.dataset.svc === b.dataset.remove)!.focus();
+  }));
+
+  // − / +
+  $$('.st').forEach((st) => {
+    const i = st.querySelector<HTMLInputElement>('.st__i')!;
+    const min = +st.dataset.min!, max = +st.dataset.max!, step = +st.dataset.step!;
+    st.querySelectorAll<HTMLButtonElement>('.st__b').forEach((b) => b.addEventListener('click', () => {
+      const n = /^\d+$/.test(i.value.trim()) ? +i.value : min;
+      const next = Math.min(max, Math.max(min, Math.round((n + +b.dataset.d! * step) / step) * step));
+      i.value = String(Math.max(next, min)); render();
+    }));
+    i.addEventListener('input', render);
+  });
+
+  // вид сайта: «страниц входит» меняется — подставить столько, сколько входит
+  $$<HTMLInputElement>('input[name="site-type"]').forEach((r) => r.addEventListener('change', () => {
+    const t = T.site.types[r.value as SiteType];
+    const st = $('.st[data-f="site.pages"]')!;
+    st.dataset.min = String(t.pages);
+    st.querySelector<HTMLInputElement>('.st__i')!.value = String(t.pages);
+    const ru = lang === 'ru', plus = ru ? `+${T.site.page}${NB}€` : `+€${T.site.page}`;
+    st.querySelector('.st__h')!.textContent = c.fields.pages.hint(t.pages, plus);
+    render();
+  }));
+  $$<HTMLInputElement>('input[type="checkbox"][data-f], input[name="video-sec"], input[name="text-kind"]').forEach((x) => x.addEventListener('change', render));
+
+  // нижняя полоска на телефоне: видна, пока сам расчёт не на экране
+  let sumVisible = false;
+  function updateBar() { bar.hidden = !last || last.state === 'empty' || sumVisible || innerWidth > 900; }
+  new IntersectionObserver((es) => { sumVisible = es.some((e) => e.isIntersecting); updateBar(); }, { threshold: 0.15 }).observe($('#estimate')!);
+  addEventListener('resize', updateBar);
+
+  render();
+</script>

@@ -1,0 +1,254 @@
+---
+// Страница Shop — «Лотос»: 6 коллекций, у каждой кнопка на Etsy, цен на сайте нет.
+// Работы в тех же золотых рамах, что в галерее; форма работы сохраняется, видео играют без звука, пока видны.
+import Base from '../layouts/Base.astro';
+import Sunset from './Sunset.astro';
+import HeroWater from './HeroWater.astro';
+import GoldWave from './GoldWave.astro';
+import { u, EXT, type Lang } from '../lib/links';
+import type { shop as EN } from '../content/shop.en';
+
+interface Props { lang: Lang; c: typeof EN }
+const { lang, c } = Astro.props;
+const quote = u(lang === 'ru' ? '/ru/quote/' : '/quote/');
+const href = (h: string) => (h === 'shop' ? EXT.etsy : h);
+const src = (f: string, ext: string) => u(`/work/${f}.${ext}`);
+const copyL = lang === 'ru' ? { copy: 'Скопировать код', done: 'Скопировано' } : { copy: 'Copy code', done: 'Copied' };
+
+// GEO: магазин и список коллекций (без цен — они на Etsy) + вопросы
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'OnlineStore',
+    name: 'Novirinka',
+    description: c.meta.description,
+    url: EXT.etsy,
+    founder: { '@type': 'Person', name: 'Iryna Novorodovska' },
+    address: { '@type': 'PostalAddress', addressRegion: 'Abruzzo', addressCountry: 'IT' },
+    sameAs: [EXT.etsy, EXT.tiktok, EXT.telegram],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: c.collections.h2,
+    itemListElement: c.collections.items.filter((i) => i.main).map((i, n) => ({ '@type': 'ListItem', position: n + 1, name: i.title, url: i.main })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: c.faq.items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base lang={lang} title={c.meta.title} description={c.meta.description} path="/shop/" jsonld={jsonld} sections={c.rail}>
+  {/* 1. Первый экран */}
+  <HeroWater id="top" title={c.hero.h1}>
+    <p class="hero__lead">{c.hero.lead}</p>
+    <p class="hero__lead2">{c.hero.lead2}</p>
+    <div class="promo">
+      <p class="promo__t">{c.hero.promo.text}</p>
+      <p class="promo__c">
+        <span class="promo__code" translate="no">{c.hero.promo.code}</span>
+        <button class="promo__copy" type="button" data-code={c.hero.promo.code} data-done={copyL.done}>{copyL.copy}</button>
+      </p>
+      <p class="promo__w">{c.hero.promo.where}</p>
+    </div>
+    <div class="hero__act">
+      <a class="btn" href="#collections">{c.hero.cta}</a>
+      <a class="btn btn--ghost" href={EXT.etsy} target="_blank" rel="noopener">{c.hero.cta2}</a>
+    </div>
+    <p class="hero__by">{c.hero.byline.split(' · ').map((part, i) => <>{i > 0 && ' · '}<span class="nowrap" translate={i === 0 ? 'no' : undefined}>{part}</span></>)}</p>
+  </HeroWater>
+
+  {/* 2. Коллекции: строки «рама + текст», через одну зеркально */}
+  <GoldWave />
+  <section class="col wrap" id="collections" aria-labelledby="col-h">
+    <h2 id="col-h" class="sec-h">{c.collections.h2}</h2>
+    <ul class="col__list">
+      {c.collections.items.map((it) => {
+        const r = it.media.w / it.media.h;
+        return (
+          <li class={`item${it.seasonal ? ' item--season' : ''}${r > 1.6 && !it.media2 ? ' item--wide' : ''}`} id={`c-${it.id}`} style={`--r:${r.toFixed(4)}`}>
+            <div class={`item__media${it.media2 ? ' item__media--two' : ''}`}>
+              <div class="frame">
+                {it.media.video
+                  ? <video class="frame__m" muted loop playsinline preload="none" poster={src(it.media.file, 'webp')} width={it.media.w} height={it.media.h} aria-label={it.alt}><source src={src(it.media.file, 'mp4')} type="video/mp4" /></video>
+                  : <img class="frame__m" src={src(it.media.file, 'webp')} alt={it.alt} width={it.media.w} height={it.media.h} loading="lazy" decoding="async" />}
+              </div>
+              {it.media2 && (
+                <div class="frame frame--small" style={`--r:${(it.media2.w / it.media2.h).toFixed(4)}`}>
+                  <img class="frame__m" src={src(it.media2.file, 'webp')} alt={it.media2.alt} width={it.media2.w} height={it.media2.h} loading="lazy" decoding="async" />
+                </div>
+              )}
+            </div>
+            <div class="item__text">
+              {it.seasonal && <p class="item__season">{it.seasonal}</p>}
+              <h3 class="item__t">{it.title}</h3>
+              <p class="item__p">{it.text}</p>
+              {it.langs && <p class="item__langs">{it.langs}</p>}
+              <div class="item__act">
+                {it.main
+                  ? <a class="btn" href={it.main} target="_blank" rel="noopener">{c.collections.see}</a>
+                  : <a class="btn" href={quote}>{it.custom}</a>}
+                {it.more.length > 0 && (
+                  <p class="item__more">
+                    {it.more.map((m, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={href(m.href)} target="_blank" rel="noopener">{m.label}</a></>)}
+                  </p>
+                )}
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  {/* 3. Вопросы */}
+  <GoldWave />
+  <section class="faq wrap" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h" class="sec-h">{c.faq.h2}</h2>
+    <div class="faq__list">
+      {c.faq.items.map((f) => (
+        <details>
+          <summary><span>{f.q}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  {/* 4. Финал — «Сияние» над водой */}
+  <GoldWave />
+  <Sunset>
+    {/* перенос строки после запятой; «AI-картина» не рвётся */}
+    <h2 id="sunset-h" class="metal sunset-h">{c.final.h2.split(', ').map((part, i) => <>{i > 0 && <>,<br /></>}{part.split(/(AI-\S+)/).map((w) => (/^AI-/.test(w) ? <span class="nowrap">{w}</span> : w))}</>)}</h2>
+    <p class="sunset-p">{c.final.text}</p>
+    <a class="btn" href={EXT.etsy} target="_blank" rel="noopener">{c.final.cta}</a>
+  </Sunset>
+</Base>
+
+<style>
+  .sec-h { font-size: clamp(1.9rem, 3.6vw, 2.9rem); color: var(--gold-light); margin-bottom: clamp(28px, 4vw, 48px); }
+
+  /* 1 */
+  .hero__lead { max-width: 58ch; font-size: clamp(1.02rem, 1.5vw, 1.15rem); color: var(--ink); }
+  .hero__lead2 { margin-top: 10px; max-width: 58ch; color: var(--ink-soft); }
+  .hero__act { margin-top: clamp(20px, 3vh, 28px); display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 16px; }
+  .hero__by { margin-top: clamp(26px, 4.5vh, 40px); max-width: 70ch; font-size: 0.85rem; letter-spacing: 0.02em; color: var(--ink-soft); }
+  .hero__by .nowrap { white-space: nowrap; }
+  @media (max-width: 420px) { .hero__by .nowrap:nth-child(2) { white-space: normal; } }
+
+  /* плашка промокода: тонкая золотая рамка, код крупно */
+  .promo { margin-top: clamp(20px, 3vh, 28px); display: inline-grid; justify-items: center; gap: 6px; padding: 14px 22px 12px;
+    border: 1px solid rgba(214, 176, 96, 0.55); border-radius: 12px; background: rgba(6, 11, 29, 0.5); }
+  .promo__t { color: var(--gold-light); font-weight: 600; }
+  .promo__c { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .promo__code { font: 400 1.35rem/1.2 var(--f-head); letter-spacing: 0.16em; color: #fff6dc; padding: 4px 12px; border: 1px dashed rgba(243, 220, 154, 0.6); border-radius: 6px; }
+  .promo__copy { font: 500 0.85rem/1 var(--f-text); color: var(--gold-light); background: none; border: 1px solid rgba(214, 176, 96, 0.5); border-radius: 999px; padding: 9px 14px; min-height: 36px; cursor: pointer; transition: border-color 0.3s, color 0.3s; }
+  .promo__copy:hover { border-color: var(--gold-light); color: #fff6dc; }
+  .promo__copy:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+  .promo__w { font-size: 0.85rem; color: var(--ink-soft); }
+
+  /* 2. Коллекции */
+  /* высота картинки по экрану — между шапкой и нижней полосой, на больших экранах до 440 */
+  .col { padding-block: clamp(64px, 10vw, 120px); --mh: min(440px, calc(100svh - 210px)); }
+  .col__list { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(64px, 9vw, 112px); }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .item > * { min-width: 0; }
+  /* широкая картинка (сертификат) — колонка с рамой шире, сертификат крупнее */
+  .item--wide { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .item--wide:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  /* сертификат прижат влево (к краю колонки), тексту справа больше места */
+  .item--wide .item__media { justify-content: flex-start; }
+  .item--wide:nth-child(even) .item__media { justify-content: flex-end; }
+  @media (min-width: 901px) and (max-width: 1500px) { .col__list > .item--wide:nth-child(odd) { margin-left: -40px; } }
+  /* на ПК слева боковая точка «вы здесь» с подписью — текст карточек не должен под неё заезжать */
+  @media (min-width: 901px) { .col__list { padding-left: 72px; } }
+  /* ноутбук 1280 px: поля у страницы уже, подпись «вы здесь» доходит до ~150 px — отступ больше */
+  @media (min-width: 901px) and (max-width: 1500px) { .col__list { padding-left: 116px; } }
+  .item:nth-child(even) .item__media { order: 2; }
+  .item__media { display: flex; justify-content: center; }
+  /* рама точно по форме работы: высота до 440 px, ширина не больше колонки */
+  .frame { width: min(100%, calc(var(--r) * var(--mh) + 14px)); padding: 7px; border-radius: 3px; line-height: 0; position: relative;
+    background: linear-gradient(145deg, #a8853d, #f3dc9a 30%, #d9dde6 50%, #f3dc9a 70%, #a8853d);
+    box-shadow: 0 10px 30px rgba(3, 6, 18, 0.55); }
+  .frame::before { content: ''; position: absolute; inset: 3px; border-radius: 2px; background: var(--night-1); }
+  .frame__m { position: relative; display: block; width: 100%; height: auto; aspect-ratio: var(--r); object-fit: cover; background: #050a1a; }
+  /* две картинки в одной карточке */
+  /* обе рамы ОДНОЙ высоты (ширина по форме картинки: flex-grow = форма), карточка шире, чтобы календари было видно */
+  /* карточка с двумя картинками: текст сверху, картинки крупно в ряд под ним (до ~480 px высотой) */
+  .item:has(.item__media--two), .item:nth-child(even):has(.item__media--two) { grid-template-columns: minmax(0, 1fr); }
+  .item:has(.item__media--two) .item__media { order: 2; width: 100%; max-width: min(1010px, calc(var(--mh) * 2.15)); justify-self: center; }
+  /* главное — картины итальянского адвента (крупно), детский — поменьше рядом, по центру по высоте */
+  .item__media--two { align-items: center; gap: clamp(16px, 2.4vw, 28px); }
+  .item__media--two .frame { width: auto; flex: 1.6 1 0; min-width: 0; }
+  .item__media--two .frame--small { flex: 1 1 0; }
+  .item__text { display: grid; gap: 14px; justify-items: start; max-width: 54ch; }
+  .item__t { font: 400 clamp(1.45rem, 2.6vw, 2rem)/1.15 var(--f-head); color: var(--gold-light); }
+  .item__t::before { content: '✦'; font-size: 0.6em; color: var(--gold); margin-right: 12px; vertical-align: 0.25em; }
+  .item__p { color: var(--ink); text-wrap: pretty; }
+  .item__langs { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+  :lang(ru) .item__langs { letter-spacing: 0.05em; }
+  .item__act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 6px; }
+  .item__more { color: var(--ink-soft); font-size: 0.95rem; }
+  .item__more a { color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(243, 220, 154, 0.4); text-underline-offset: 4px; display: inline-block; padding-block: 8px; }
+  .item__more a:hover { color: #fff6dc; text-decoration-color: currentColor; }
+  .item__season { display: inline-block; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--silver); padding: 5px 12px; border: 1px solid var(--line-soft); border-radius: 999px; }
+  :lang(ru) .item__season { letter-spacing: 0.04em; }
+  /* сезонный товар спит до октября: рама чуть приглушена */
+  .item--season .frame { filter: saturate(0.75) brightness(0.9); }
+
+  /* 3 */
+  .faq { padding-block: clamp(56px, 9vw, 110px); max-width: 860px; }
+  .faq details { border-top: 1px solid var(--line-soft); }
+  .faq details:last-child { border-bottom: 1px solid var(--line-soft); }
+  .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; font: 500 1.12rem/1.4 var(--f-text); color: var(--ink); }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover { color: var(--gold-light); }
+  .faq summary svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-linecap: round; transition: transform 0.35s var(--ease-out); }
+  .faq details[open] summary svg { transform: rotate(45deg); }
+  .faq details[open] summary { color: var(--gold-light); }
+  .faq details p { padding: 0 44px 24px 0; color: var(--ink-soft); max-width: 68ch; }
+
+  /* 4 */
+  .sunset-h { font-size: clamp(1.9rem, 4vw, 3.1rem); }
+  .sunset-h .nowrap { white-space: nowrap; }
+  .sunset-p { margin: 18px auto 26px; max-width: 56ch; color: var(--ink); }
+
+  @media (max-width: 800px) {
+    .item { grid-template-columns: minmax(0, 1fr); }
+    .item:nth-child(even) .item__media { order: 0; }
+    .frame { width: min(100%, calc(var(--r) * 400px + 14px)); }
+    .item:has(.item__media--two), .item:nth-child(even):has(.item__media--two), .item--wide, .item--wide:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
+    /* телефон: две картинки одна под другой, каждая во всю ширину — календари видно */
+    .item__media--two { flex-direction: column; align-items: center; }
+    .item__media--two .frame, .item__media--two .frame--small { flex: none; width: min(100%, calc(var(--r) * 400px + 14px)); }
+    .item__media--two .frame--small { width: min(76%, calc(var(--r) * 300px + 14px)); }
+    .faq details p { padding-right: 0; }
+  }
+</style>
+
+<script>
+  // видео коллекций играют только на экране и только если движение не остановлено
+  const root = document.documentElement;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('motion-off');
+  const vids = [...document.querySelectorAll<HTMLVideoElement>('.col video.frame__m')];
+  const seen = new Set<HTMLVideoElement>();
+  const sync = (v: HTMLVideoElement) => { if (seen.has(v) && !still()) { v.play().catch(() => {}); } else { v.pause(); } };
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target as HTMLVideoElement;
+    e.isIntersecting ? seen.add(v) : seen.delete(v);
+    sync(v);
+  }), { threshold: 0.35 });
+  vids.forEach((v) => io.observe(v));
+  new MutationObserver(() => vids.forEach(sync)).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+  // кнопка «Скопировать код»
+  document.querySelectorAll<HTMLButtonElement>('.promo__copy').forEach((b) => b.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(b.dataset.code || '');
+      const old = b.textContent; b.textContent = b.dataset.done || 'OK';
+      setTimeout(() => (b.textContent = old), 1800);
+    } catch { /* без буфера обмена код всё равно виден */ }
+  }));
+</script>

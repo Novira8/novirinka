@@ -1,0 +1,177 @@
+---
+// Витрина «залами»: в каждом зале своя история; работы в тонких золотых рамах,
+// форма работы сохраняется (ничего не обрезаем), видео играют сами без звука, пока видны на экране.
+// ПК: зал = ровный ряд одной высоты. Телефон: ряд листается вбок пальцем.
+import { u, type Lang } from '../lib/links';
+import { work, type Hall } from '../content/work';
+
+interface Props { lang: Lang; halls?: Hall[]; showAll?: boolean }
+const { lang, halls = work.halls, showAll = true } = Astro.props;
+const L = (t: { en: string; ru: string }) => t[lang];
+const prices = u(lang === 'ru' ? '/ru/services/' : '/services/') + '#prices';
+const all = u(lang === 'ru' ? '/ru/work/' : '/work/');
+const src = (f: string, ext: string) => u(`/work/${f}.${ext}`);
+
+// одна высота рам во ВСЕХ залах. --k = высота работы внутри рамы: не больше 386 px и такая,
+// чтобы самый «широкий» зал ещё помещался в строку. Короткие залы не растягиваются: рамы расходятся промежутками.
+const RIM = 14, GAP = 22, STACK_GAP = 16;
+const form = (i: Hall['items'][number]) => (i.stack ? (i.w / i.h) / 2 : i.crop ?? i.w / i.h); // колонка из двух = половина формы
+const fitOf = (h: Hall) => {
+  const S = h.items.reduce((s, i) => s + form(i), 0);
+  const F = h.items.length * RIM + (h.items.length - 1) * GAP + 32; // рамы + промежутки + запас на колонку
+  return `calc((100cqw - ${F}px) / ${S.toFixed(4)})`;
+};
+// зал с fill (две широкие работы рядом) заполняет ширину со своей высотой и не уменьшает остальные залы
+const kStyle = `--k: min(386px, calc(100svh - 224px), ${halls.filter((h) => !h.fill).map(fitOf).join(', ')});`;
+const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undefined);
+---
+<section class="wk wrap" id="work" aria-labelledby="work-h" style={kStyle}>
+  <h2 id="work-h" class="sec-h">{L(work.h2)}</h2>
+
+  {halls.map((h) => (
+    <div class="hall" id={`hall-${h.id}`} style={hallStyle(h)}>
+      <header class="hall__head">
+        <h3 class="hall__t">{L(h.title)}</h3>
+        <p class="hall__s">{L(h.story)}</p>
+      </header>
+      <ul class="hall__row">
+        {h.items.map((it) => {
+          const frame = (file: string) => (
+            <button class="art__frame" type="button" aria-label={`${L(work.open)}: ${L(it.cap)}`}
+              data-kind={it.video ? 'video' : 'img'} data-src={src(file, it.video ? 'mp4' : 'webp')} data-poster={src(file, 'webp')}
+              data-w={it.w} data-h={it.h} data-cap={L(it.cap)}>
+              {it.video
+                ? <video class="art__m" muted loop playsinline preload="none" poster={src(file, 'webp')} width={it.w} height={it.h} aria-hidden="true"><source src={src(file, 'mp4')} type="video/mp4" /></video>
+                : <img class="art__m" src={src(file, 'webp')} alt="" width={it.w} height={it.h} loading="lazy" decoding="async" />}
+            </button>
+          );
+          return it.stack ? (
+            <li class="art art--stack" style={`--q:${(it.w / it.h).toFixed(4)}; --r:${(it.w / it.h).toFixed(4)}; --pos:center`}>
+              <div class="art__stack">{it.stack.map(frame)}</div>
+              <p class="art__tag">{L(it.tag)}</p>
+              <p class="art__cap">{L(it.cap)}</p>
+            </li>
+          ) : (
+            <li class="art" style={`--r:${(it.crop ?? it.w / it.h).toFixed(4)}; --pos:${it.pos ?? 'center'}`}>
+              {frame(it.file)}
+              <p class="art__tag">{L(it.tag)}</p>
+              <p class="art__cap">{L(it.cap)}</p>
+            </li>
+          );
+        })}
+      </ul>
+      <a class="hall__price" href={prices}>{L(h.price)}</a>
+    </div>
+  ))}
+
+  {showAll && <p class="wk__all"><a class="btn btn--ghost" href={all}>{L(work.all)}</a></p>}
+
+  <dialog class="lb" aria-label={L(work.h2)}>
+    <div class="lb__box">
+      <div class="lb__media"></div>
+      <p class="lb__cap"></p>
+      <button class="lb__x" type="button" aria-label={L(work.close)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    </div>
+  </dialog>
+</section>
+
+<style>
+  .wk { padding-block: clamp(64px, 10vw, 120px); }
+  .sec-h { font-size: clamp(1.9rem, 3.6vw, 2.9rem); color: var(--gold-light); margin-bottom: clamp(28px, 4vw, 48px); }
+  .hall + .hall { margin-top: clamp(56px, 8vw, 96px); }
+  .hall__head { display: grid; gap: 8px; margin-bottom: 26px; max-width: 62ch; }
+  .hall__t { font: 400 clamp(1.45rem, 2.6vw, 2rem)/1.15 var(--f-head); color: var(--gold-light); }
+  .hall__t::before { content: '✦'; font-size: 0.6em; color: var(--gold); margin-right: 12px; vertical-align: 0.25em; }
+  .hall__s { color: var(--ink-soft); }
+
+  /* Ряд зала: у всех рам во всех залах одна высота --k (+ ободок 14 px), ширина рамы = форма × --k.
+     Ряд короче зала — рамы расходятся ровными промежутками на всю ширину (без пустоты справа). */
+  .wk { container-type: inline-size; }
+  .hall__row { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; gap: 22px; }
+  .art { flex: 0 0 auto; width: calc(var(--r) * var(--k) + 14px); display: flex; flex-direction: column; }
+  /* колонка из двух работ одна над другой: обе целиком, общая высота = высоте соседних рам */
+  .art--stack { width: calc(var(--q) * (var(--k) - 30px) / 2 + 14px); }
+  .art__stack { display: grid; gap: 16px; }
+
+  .art__frame { display: block; width: 100%; padding: 7px; border: 0; line-height: 0; font-size: 0; cursor: zoom-in; position: relative; border-radius: 3px;
+    background: linear-gradient(145deg, #a8853d, #f3dc9a 30%, #d9dde6 50%, #f3dc9a 70%, #a8853d);
+    box-shadow: 0 10px 30px rgba(3, 6, 18, 0.55);
+    transition: transform 0.6s var(--ease-out), box-shadow 0.6s var(--ease-out); }
+  /* внутренняя тёмная «паспарту»-линия между золотом и работой */
+  .art__frame::before { content: ''; position: absolute; inset: 3px; border-radius: 2px; background: var(--night-1); z-index: 0; }
+  .art__m { position: relative; z-index: 1; display: block; width: 100%; height: auto; aspect-ratio: var(--r); object-fit: cover; object-position: var(--pos); background: #050a1a; }
+  @media (hover: hover) {
+    .art__frame:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(3, 6, 18, 0.6), 0 0 26px rgba(243, 220, 154, 0.35); }
+  }
+  .art__frame:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 4px; }
+
+  .art__tag { margin-top: 14px; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+  :lang(ru) .art__tag { letter-spacing: 0.06em; }
+  .art__cap { margin-top: 4px; font-size: 0.93rem; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+
+  .hall__price { display: inline-block; margin-top: 22px; color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(243, 220, 154, 0.4); text-underline-offset: 4px; }
+  .hall__price:hover { color: #fff6dc; text-decoration-color: currentColor; }
+  .wk__all { margin-top: clamp(48px, 7vw, 80px); text-align: center; }
+
+  /* Телефон: ряд листается вбок, рамы высотой 300 px, следующая работа выглядывает с края */
+  @media (max-width: 700px) {
+    .hall__row { max-width: none; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px;
+      margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); scrollbar-width: thin; }
+    /* рама точно по форме работы, высота 300 px; широкие работы не шире 82% экрана */
+    .wk, .hall { --k: 300px !important; }
+    .hall__row { justify-content: flex-start; gap: 16px; }
+    .art { width: min(calc(var(--r) * var(--k) + 14px), 82vw); scroll-snap-align: start; }
+    .art--stack { width: min(calc(var(--q) * (var(--k) - 30px) / 2 + 14px), 82vw); }
+    .art__m { width: 100%; height: auto; }
+  }
+
+  /* Крупный просмотр */
+  .lb { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 96vh; overflow: visible; }
+  .lb::backdrop { background: rgba(3, 6, 18, 0.88); backdrop-filter: blur(4px); }
+  .lb__box { position: relative; display: grid; justify-items: center; gap: 14px; }
+  .lb__media { padding: 8px; border-radius: 3px; background: linear-gradient(145deg, #a8853d, #f3dc9a 30%, #d9dde6 50%, #f3dc9a 70%, #a8853d); }
+  .lb__media > :global(*) { display: block; max-width: min(92vw, 1100px); max-height: 80vh; width: auto; height: auto; background: #050a1a; }
+  .lb__cap { color: var(--ink); text-align: center; max-width: 60ch; }
+  .lb__x { position: absolute; top: -18px; right: -18px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--gold); background: var(--night-1); cursor: pointer; display: grid; place-items: center; }
+  .lb__x svg { width: 20px; height: 20px; stroke: var(--gold-light); stroke-width: 1.6; fill: none; stroke-linecap: round; }
+  .lb[open] .lb__box { animation: lb-in 0.45s var(--ease-out); }
+  @keyframes lb-in { from { opacity: 0; transform: scale(0.96); } }
+  @media (max-width: 700px) { .lb__x { top: -52px; right: 0; } }
+  @media (prefers-reduced-motion: reduce) { .art__frame { transition: none; } .lb[open] .lb__box { animation: none; } }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('motion-off');
+  const vids = [...document.querySelectorAll<HTMLVideoElement>('.wk video.art__m')];
+  const seen = new Set<HTMLVideoElement>();
+
+  // видео играют только на экране и только если движение не остановлено
+  const sync = (v: HTMLVideoElement) => { if (seen.has(v) && !still()) { v.play().catch(() => {}); } else { v.pause(); } };
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target as HTMLVideoElement;
+    e.isIntersecting ? seen.add(v) : seen.delete(v);
+    sync(v);
+  }), { threshold: 0.35 });
+  vids.forEach((v) => io.observe(v));
+  new MutationObserver(() => vids.forEach(sync)).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+  // крупный просмотр по нажатию
+  const dlg = document.querySelector<HTMLDialogElement>('.wk .lb');
+  if (dlg) {
+    const box = dlg.querySelector<HTMLElement>('.lb__media')!, cap = dlg.querySelector<HTMLElement>('.lb__cap')!;
+    document.querySelectorAll<HTMLButtonElement>('.wk .art__frame').forEach((b) => b.addEventListener('click', () => {
+      const d = b.dataset;
+      box.innerHTML = d.kind === 'video'
+        ? `<video src="${d.src}" poster="${d.poster}" width="${d.w}" height="${d.h}" controls muted loop playsinline ${still() ? '' : 'autoplay'}></video>`
+        : `<img src="${d.src}" width="${d.w}" height="${d.h}" alt="">`;
+      cap.textContent = d.cap || '';
+      vids.forEach((v) => v.pause());
+      dlg.showModal();
+    }));
+    const close = () => dlg.close();
+    dlg.querySelector('.lb__x')!.addEventListener('click', close);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+    dlg.addEventListener('close', () => { box.innerHTML = ''; vids.forEach(sync); });
+  }
+</script>

@@ -1,0 +1,8 @@
+---
+// Временно: главная (3D «Сияние») строится отдельным этапом. Пока ведём на Услуги (как EN index.astro).
+// 11.12: без этого файла логотип на русских страницах вёл на /ru/ — пустую страницу 404.
+import { u } from '../../lib/links';
+---
+<meta http-equiv="refresh" content={`0; url=${u('/ru/services/')}`} />
+<link rel="canonical" href={u('/ru/services/')} />
+<link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />

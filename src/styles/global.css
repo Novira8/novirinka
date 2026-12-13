@@ -1,0 +1,120 @@
+/* Novirinka — общий стиль: ночь, звёзды, золото и серебро. Шрифты — свои файлы, @font-face в Base.astro (путь с учётом BASE_URL). */
+
+:root {
+  --night-0: #060b1d;
+  --night-1: #060b1d;
+  --night-2: #08102a;
+  --night-3: #0b1534;
+  --gold: #c9a65a;
+  --gold-deep: #a8853d;
+  --gold-light: #f3dc9a;
+  --silver: #d9dde6;
+  --ink: #ece7da;           /* основной текст */
+  --ink-soft: #bcc5dd;      /* второстепенный текст, оттенок ночи */
+  --line: rgba(201, 166, 90, 0.38);
+  --line-soft: rgba(217, 221, 230, 0.14);
+
+  --f-head: 'Cinzel', 'Forum', Georgia, serif;
+  --f-script: 'Great Vibes', cursive;
+  --f-text: 'Manrope', system-ui, sans-serif;
+
+  --frame: 12px;            /* отступ рамки от края экрана */
+  --pad: clamp(20px, 5vw, 64px);
+  --max: 1180px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+:lang(ru) { --f-head: 'Forum', Georgia, serif; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-color: var(--gold-deep) var(--night-0); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--f-text);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+  background-color: var(--night-1);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: rgba(243, 220, 154, 0.85); color: var(--night-1); }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--night-0); }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--gold-deep), var(--gold)); border-radius: 10px; border: 2px solid var(--night-0); }
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--gold-light); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+a:hover { color: #fff3cf; }
+:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; border-radius: 4px; }
+
+h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: 0.02em; }
+:lang(ru) h1, :lang(ru) h2, :lang(ru) h3 { letter-spacing: 0; }
+p { margin: 0; text-wrap: pretty; }
+
+/* Металл в заголовках (утверждённый образец шрифтов 08.12): золото → серебро → золото */
+.metal {
+  background: linear-gradient(100deg, var(--gold) 0%, var(--gold-light) 34%, var(--silver) 52%, var(--gold-light) 70%, var(--gold) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Звёздное небо — холст за всем сайтом */
+.sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, var(--night-3) 100%); }
+main section, footer { scroll-margin-top: 120px; }
+
+/* Тонкая золотая рамка по краю экрана — на всех страницах */
+.frame {
+  position: fixed; inset: var(--frame); z-index: 60; pointer-events: none;
+  border: 1px solid var(--line); border-radius: 18px;
+}
+.frame::after {
+  content: ''; position: absolute; left: 28px; right: 28px; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--silver), var(--gold), transparent);
+}
+@media (max-width: 640px) { :root { --frame: 6px; } .frame { border-radius: 12px; } }
+
+.wrap { width: min(100% - 2 * var(--pad), var(--max)); margin-inline: auto; }
+
+/* Кнопки */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6em;
+  min-height: 48px; padding: 0.8em 1.7em; border-radius: 999px;
+  font: 700 0.95rem/1.2 var(--f-text); letter-spacing: 0.04em; text-decoration: none; text-align: center;
+  color: var(--night-1);
+  background: linear-gradient(100deg, var(--gold) 0%, var(--gold-light) 48%, var(--gold) 100%);
+  background-size: 200% 100%; background-position: 0% 0;
+  box-shadow: 0 8px 20px -6px rgba(3, 6, 18, 0.7), 0 2px 5px rgba(3, 6, 18, 0.5);
+  transition: background-position 0.6s var(--ease-out), transform 0.2s var(--ease-out), box-shadow 0.3s var(--ease-out);
+}
+.btn:hover { color: var(--night-1); background-position: 100% 0; box-shadow: 0 12px 26px -6px rgba(3, 6, 18, 0.8), 0 3px 6px rgba(3, 6, 18, 0.5); }
+.btn:active { transform: translateY(1px) scale(0.99); }
+.btn--ghost { color: var(--gold-light); background: transparent; border: 1px solid var(--gold); box-shadow: none; }
+.btn--ghost:hover { color: var(--night-1); background: var(--gold-light); }
+.btn svg { width: 1.1em; height: 1.1em; flex: none; }
+
+.note { font-size: 0.9rem; color: var(--ink-soft); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Перелив по знаку — как свет бежит по «Сиянию» в видео: поверх картинки идёт светлая полоса по маске той же картинки */
+.shine { position: relative; display: inline-block; }
+.shine > img { display: block; }
+.shine::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: var(--src) center / 100% 100% no-repeat; mask: var(--src) center / 100% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 0%, transparent 38%, rgba(255, 250, 230, 0.95) 47%, rgba(232, 238, 250, 0.9) 53%, transparent 62%, transparent 100%);
+  background-size: 300% 100%; background-position: 110% 0;
+  mix-blend-mode: screen; animation: shine-run 4.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes shine-run { 0% { background-position: 110% 0; } 55%, 100% { background-position: -10% 0; } }
+@media (prefers-reduced-motion: reduce) { .shine::after { animation: none; opacity: 0; } }
+
+/* Отражение знака в воде: перевёрнуто, гаснет книзу, дрожит */
+.mirror { display: grid; justify-items: center; }
+.mirror__ref { transform: scaleY(-0.72) translateY(-100%); transform-origin: top; margin-top: 4px; margin-bottom: -22%; opacity: 0.42; filter: url(#ripple) blur(0.4px);
+  -webkit-mask: linear-gradient(0deg, rgba(0,0,0,.9), rgba(0,0,0,0) 85%); mask: linear-gradient(0deg, rgba(0,0,0,.9), rgba(0,0,0,0) 85%); }
+
+/* Кнопка «Остановить движение» в подвале: CSS-анимации на паузу, холсты замирают в своих скриптах */
+html.motion-off *, html.motion-off *::before, html.motion-off *::after { animation-play-state: paused !important; }
+html.motion-off .cs { display: none; }

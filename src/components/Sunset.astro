@@ -1,0 +1,120 @@
+---
+// Финальный блок: логотип «Сияние» садится в воду, перелив золото ↔ серебро.
+// Текст — обычный HTML поверх холста. Без анимации — один неподвижный кадр.
+import { u } from '../lib/links';
+---
+<section class="sunset" id="your-price" aria-labelledby="sunset-h">
+  <div class="sunset__text">
+    <slot />
+  </div>
+  <div class="sunset__scene" aria-hidden="true">
+    <canvas class="sunset__water"></canvas>
+    <canvas class="sunset__sun" data-logo={u('/img/siyanie.webp')}></canvas>
+  </div>
+</section>
+
+<style>
+  .sunset {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: clamp(80px, 12vh, 130px) var(--pad) 0;
+    min-height: 860px;
+    background: linear-gradient(180deg, rgba(10, 20, 51, 0) 0%, rgba(21, 41, 92, 0.55) 38%, #2f3c6b 56%, #4a4868 64%, #6a5a62 69.4%, #4b4a6a 70.6%, #263463 73.5%, #17284f 80%, #0b1534 92%, rgba(11, 21, 52, 0) 100%);
+    clip-path: inset(0 var(--frame));
+  }
+  .sunset__text { position: relative; z-index: 2; max-width: 680px; }
+  .sunset__scene { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .sunset__scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sunset__scene canvas { -webkit-mask: linear-gradient(180deg, #000 72%, transparent 100%); mask: linear-gradient(180deg, #000 72%, transparent 100%); }
+  @media (max-width: 640px) { .sunset { min-height: 820px; } }
+</style>
+
+<script>
+  // Горизонт на 70,6 % высоты блока — совпадает с полосой в CSS.
+  const HZ = 0.706, LINE_BOTTOM = 0.97;
+  document.querySelectorAll<HTMLElement>('.sunset').forEach((sec) => {
+    const water = sec.querySelector<HTMLCanvasElement>('.sunset__water')!;
+    const sun = sec.querySelector<HTMLCanvasElement>('.sunset__sun')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const logo = new Image();
+    logo.src = sun.dataset.logo!;
+    let w = 0, h = 0, d = 1, off: HTMLCanvasElement | null = null, visible = false;
+
+    function size() {
+      d = Math.min(devicePixelRatio || 1, 2); w = sec.offsetWidth; h = sec.offsetHeight;
+      for (const c of [water, sun]) { c.width = w * d; c.height = h * d; }
+      drawWater();
+    }
+    function drawWater() {
+      const x = water.getContext('2d')!; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+      let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const hz = h * HZ;
+      const glow = x.createRadialGradient(w / 2, hz, 0, w / 2, hz, Math.min(w, 900) * 0.6);
+      glow.addColorStop(0, 'rgba(243,210,140,.42)'); glow.addColorStop(0.4, 'rgba(214,180,106,.14)'); glow.addColorStop(1, 'rgba(214,180,106,0)');
+      x.fillStyle = glow; x.fillRect(0, 0, w, h);
+      for (let k = 0; k < 80; k++) {
+        const y = hz + 4 + Math.pow(r(), 1.6) * (h - hz);
+        const spread = (1 - (y - hz) / (h - hz)) * Math.min(w, 900) * 0.14 + 20;
+        const cx = w / 2 + (r() - 0.5) * spread * 2, len = 8 + r() * 40, gold = r() > 0.35;
+        x.strokeStyle = gold ? `rgba(243,220,154,${0.15 + r() * 0.35})` : `rgba(217,221,230,${0.1 + r() * 0.25})`;
+        x.lineWidth = 1; x.beginPath(); x.moveTo(cx - len / 2, y); x.lineTo(cx + len / 2, y); x.stroke();
+      }
+    }
+    function drawSun(t: number) {
+      const x = sun.getContext('2d')!; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+      const lw = Math.min(380, w * 0.78), lh = (lw * 316) / 559, hz = h * HZ, lx = (w - lw) / 2, ly = hz - lh * LINE_BOTTOM;
+      if (!off) off = document.createElement('canvas');
+      off.width = Math.round(lw * d); off.height = Math.round(lh * d);
+      const o = off.getContext('2d')!; o.setTransform(d, 0, 0, d, 0, 0);
+      o.drawImage(logo, 0, 0, lw, lh); o.globalCompositeOperation = 'source-in';
+      const s = (t / 9000) % 1, g = o.createLinearGradient(-lw + s * 2 * lw, 0, s * 2 * lw, lh);
+      g.addColorStop(0, '#c9a65a'); g.addColorStop(0.3, '#f3dc9a'); g.addColorStop(0.45, '#e6e9f0'); g.addColorStop(0.55, '#b9c0cf');
+      g.addColorStop(0.7, '#f3dc9a'); g.addColorStop(1, '#b8913f'); o.fillStyle = g; o.fillRect(0, 0, lw, lh);
+      // Лучи во весь кадр от солнышка, по ним бежит свет — как «живое Сияние» в видео (finale_siyanie.py: 49 лучей, цикл 2,2 с)
+      const cx = w / 2, cy = ly + lh * 0.6, R = Math.hypot(w, h) * 0.62, phase = t / 2200;
+      const halo = x.createRadialGradient(cx, cy, 0, cx, cy, lw * 0.75);
+      halo.addColorStop(0, 'rgba(120,96,60,0.55)'); halo.addColorStop(1, 'rgba(120,96,60,0)');
+      x.fillStyle = halo; x.fillRect(0, 0, w, h);
+      x.save(); x.beginPath(); x.rect(0, 0, w, hz); x.clip();
+      x.filter = 'blur(1.6px)'; x.lineCap = 'round';
+      // Лучи одной длины, ровным веером, начинаются ЗА лучиками самого логотипа — без наслоения
+      const N = 24, r0 = lw * 0.44, R1 = Math.min(cy - 24, w * 0.46);
+      for (let i = 1; i < N; i++) {
+        const ang = Math.PI + (i * Math.PI) / N, ca = Math.cos(ang), sa = Math.sin(ang);
+        const sx = cx + ca * r0, sy = cy + sa * r0, ex = cx + ca * R1, ey = cy + sa * R1;
+        const g = x.createLinearGradient(sx, sy, ex, ey);
+        for (let k = 0; k <= 14; k++) {
+          const T = k / 14;
+          let band = 0; for (const sh of [0, 0.5]) { const p = (phase + sh + i * 0.0) % 1; band += Math.exp(-(((T - p) / 0.08) ** 2)); }
+          const env = Math.min(1, T / 0.12) * Math.pow(1 - T, 0.9); // мягко появляется и одинаково гаснет к концу
+          const v = (0.32 + 0.68 * Math.min(1, band)) * env * 0.7;
+          const c = Math.min(1, band);
+          g.addColorStop(T, `rgba(${226 + 29 * c | 0},${186 + 58 * c | 0},${106 + 108 * c | 0},${v})`);
+        }
+        x.strokeStyle = g; x.lineWidth = Math.max(1.4, w / 1000); x.beginPath(); x.moveTo(sx, sy); x.lineTo(ex, ey); x.stroke();
+      }
+      x.restore(); x.filter = 'none';
+      x.drawImage(off, lx, ly, lw, lh);
+      // отражение в воде: перевёрнуто и гаснет книзу
+      const rf = document.createElement('canvas'); rf.width = off.width; rf.height = off.height;
+      const r2 = rf.getContext('2d')!; r2.translate(0, rf.height); r2.scale(1, -1); r2.drawImage(off, 0, 0); r2.setTransform(1, 0, 0, 1, 0, 0);
+      r2.globalCompositeOperation = 'destination-in';
+      const fd = r2.createLinearGradient(0, 0, 0, rf.height);
+      fd.addColorStop(0, 'rgba(0,0,0,.45)'); fd.addColorStop(0.6, 'rgba(0,0,0,.08)'); fd.addColorStop(1, 'rgba(0,0,0,0)');
+      r2.fillStyle = fd; r2.fillRect(0, 0, rf.width, rf.height);
+      x.drawImage(rf, lx, hz + lh * 0.03, lw, lh);
+    }
+    let raf = 0;
+    const loop = (t: number) => { if (!document.documentElement.classList.contains('motion-off')) drawSun(2500 + t); raf = visible ? requestAnimationFrame(loop) : 0; };
+    logo.onload = () => {
+      size(); drawSun(2500);
+      if (still) return;
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !raf) raf = requestAnimationFrame(loop);
+      }).observe(sec);
+    };
+    let lastW = innerWidth;
+    addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) > 40 && logo.complete) { lastW = innerWidth; size(); drawSun(2500); } });
+  });
+</script>

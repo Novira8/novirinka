@@ -1,0 +1,53 @@
+---
+// Страница Privacy Policy / «Политика конфиденциальности» (EN основной текст, RU перевод). Тексты — content/privacy.*.ts.
+import Base from '../layouts/Base.astro';
+import { u, type Lang } from '../lib/links';
+import type { privacy as EN } from '../content/privacy.en';
+
+interface Props { lang: Lang; c: typeof EN }
+const { lang, c } = Astro.props;
+const quote = u(lang === 'ru' ? '/ru/quote/' : '/quote/');
+// адреса и почту в тексте делаем ссылками (только наши адреса и сайт Garante)
+const linkify = (s: string) =>
+  s.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]!))
+    .replace('magic@novirinka.com', '<a href="mailto:magic@novirinka.com">magic@novirinka.com</a>')
+    .replace('@Novirinka', '<a href="https://t.me/Novirinka" target="_blank" rel="noopener">@Novirinka</a>')
+    .replace('www.garanteprivacy.it', '<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a>');
+---
+<Base lang={lang} title={c.meta.title} description={c.meta.description} path="/privacy/">
+  <article class="pv wrap">
+    <h1 class="metal">{c.h1}</h1>
+    <p class="pv__sub">{c.sub}</p>
+    {c.note && <p class="pv__note">{c.note}</p>}
+
+    <section class="pv__short" aria-labelledby="pv-short">
+      <h2 id="pv-short">{c.short.h}</h2>
+      <ul>{c.short.items.map((t) => <li>{t}</li>)}</ul>
+    </section>
+
+    {c.sections.map((s, i) => (
+      <section class="pv__s" aria-labelledby={`pv-${i}`}>
+        <h2 id={`pv-${i}`}>{s.h}</h2>
+        {s.list && <ul>{s.list.map((t) => <li set:html={linkify(t)} />)}</ul>}
+        {s.p?.map((t) => <p set:html={linkify(t)} />)}
+      </section>
+    ))}
+
+    <p class="pv__back"><a class="btn btn--ghost" href={quote}>{c.back}</a></p>
+  </article>
+</Base>
+
+<style>
+  .pv { max-width: 820px; padding: clamp(190px, 26vh, 240px) 0 clamp(80px, 10vw, 130px); }
+  .pv h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); }
+  .pv__sub { margin-top: 14px; font-size: 0.92rem; color: var(--ink-soft); }
+  .pv__note { margin-top: 10px; font-size: 0.92rem; color: var(--gold-light); }
+  .pv__short { margin-top: 34px; padding: 20px 24px; border: 1px solid var(--line); border-radius: 14px; background: rgba(6, 11, 29, 0.5); }
+  .pv__short h2, .pv__s h2 { font-size: clamp(1.25rem, 2.2vw, 1.55rem); color: var(--gold-light); margin-bottom: 10px; }
+  .pv__s { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line-soft); }
+  .pv ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+  .pv li::marker { color: var(--gold); }
+  .pv p + p, .pv ul + p { margin-top: 10px; }
+  .pv li, .pv p { color: var(--ink); max-width: 70ch; }
+  .pv__back { margin-top: 44px; }
+</style>

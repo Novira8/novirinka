@@ -1,0 +1,36 @@
+---
+// 13.12.2026: своя страница 404 вместо голого «404: Not Found». Язык посетителя неизвестен — EN и RU на одной странице.
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/links';
+---
+<Base lang="en" title="Page not found · Novirinka" description="This page doesn't exist. Go to services, the shop or the price calculator." path="/">
+  <section class="nf wrap">
+    <div class="nf__lang">
+      <h1>This page doesn’t exist</h1>
+      <p class="nf__lead">The link may be old, or there is a typo in the address. Everything else is one click away.</p>
+      <div class="nf__act">
+        <a class="btn" href={u('/services/')}>Services and prices</a>
+        <a class="btn btn--ghost" href={u('/shop/')}>Shop</a>
+        <a class="btn btn--ghost" href={u('/quote/')}>Get a quote</a>
+      </div>
+    </div>
+    <div class="nf__lang" lang="ru">
+      <h2>Такой страницы нет</h2>
+      <p class="nf__lead">Возможно, ссылка устарела или в адресе опечатка. Всё остальное в одном клике.</p>
+      <div class="nf__act">
+        <a class="btn" href={u('/ru/services/')}>Услуги и цены</a>
+        <a class="btn btn--ghost" href={u('/ru/shop/')}>Магазин</a>
+        <a class="btn btn--ghost" href={u('/ru/quote/')}>Узнать цену</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: calc(100svh - 160px); display: grid; align-content: center; gap: 56px; padding-block: 190px 40px; text-align: center; }
+  .nf h1, .nf h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); color: var(--gold-light); margin-bottom: 14px; }
+  .nf h2 { font-family: 'Forum', var(--f-head); }
+  .nf__lead { max-width: 46ch; margin: 0 auto 22px; }
+  .nf__act { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .nf__lang + .nf__lang { padding-top: 48px; border-top: 1px solid var(--line-soft); }
+</style>

@@ -1,0 +1,241 @@
+---
+// Первый экран: заголовок над живой водой.
+// Буквы проявляются «расшифровкой» с золотой пылью, в воде дрожит отражение заголовка, за горизонтом дышит заря.
+// Без JS и при выключенной анимации — заголовок виден сразу, вода и отражение неподвижны.
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+<section class="hw" id={id} aria-labelledby={`${id}-h`}>
+  <canvas class="hw__sea" aria-hidden="true"></canvas>
+  <div class="hw__sky">
+    <h1 id={`${id}-h`} class="hw__h1 metal">{title}</h1>
+  </div>
+  <div class="hw__water">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .hw {
+    position: relative; isolation: isolate; min-height: 100svh; display: grid; grid-template-rows: auto 1fr;
+    background: linear-gradient(180deg,
+      rgba(6, 11, 29, 0) 0%, rgba(10, 20, 56, 0.45) 32%, rgba(18, 34, 88, 0.7) var(--hz-a, 46%),
+      rgba(120, 98, 60, 0.55) var(--hz-b, 50%), #0d1a45 var(--hz, 50.4%), #0a1536 78%, rgba(8, 16, 42, 0) 100%);
+    clip-path: inset(0 var(--frame)); /* горизонт не выходит за рамку */
+  }
+  .hw__sea { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .hw__sky {
+    display: flex; align-items: flex-end; justify-content: center; text-align: center;
+    padding: clamp(185px, 26vh, 230px) var(--pad) clamp(14px, 2vh, 22px); /* шапка-лого выше (~160 px) */
+  }
+  .hw__h1 { font-size: clamp(1.95rem, 4.6vw, 3.9rem); line-height: 1.1; max-width: 21ch; }
+  .hw__water {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: clamp(96px, 15vh, 150px) var(--pad) clamp(56px, 8vh, 90px);
+  }
+  :global(.hw__w) { white-space: nowrap; display: inline-block; }
+  :global(.hw__c) { display: inline-block; }
+  :global(.hw-anim .hw__c) { opacity: 0; filter: blur(8px); transform: translateY(0.18em); transition: opacity 0.9s var(--ease-out), filter 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
+  :global(.hw-anim .hw__c.in) { opacity: 1; filter: none; transform: none; }
+  /* буквы → звёздная пыль: у каждой буквы свой кусок общего градиента — иначе золото пропадает */
+  :global(.hw-dust .hw__h1) { background: none; }
+  :global(.hw-dust .hw__c) {
+    background: linear-gradient(100deg, var(--gold) 0%, var(--gold-light) 34%, var(--silver) 52%, var(--gold-light) 70%, var(--gold) 100%);
+    background-size: var(--hw-w) var(--hw-h); background-position: var(--bx) var(--by);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    transition: opacity 0.55s var(--ease-out), filter 0.55s var(--ease-out), transform 0.55s var(--ease-out);
+  }
+  :global(.hw-dust .hw__c.gone) { opacity: 0; filter: blur(6px); transform: translateY(-0.25em) scale(0.85); }
+  @media (max-width: 640px) {
+    .hw__sky { padding-top: 165px; } /* шапка-лого на телефоне ~140 px */
+    .hw__water { padding-top: 84px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.hw').forEach((sec) => {
+    const h1 = sec.querySelector<HTMLElement>('.hw__h1')!;
+    const sky = sec.querySelector<HTMLElement>('.hw__sky')!;
+    const cv = sec.querySelector<HTMLCanvasElement>('.hw__sea')!;
+    const x = cv.getContext('2d')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Разбиваем заголовок на буквы (слова не переносятся посередине). Для читалок — цельный текст.
+    const text = h1.textContent!.trim();
+    h1.setAttribute('aria-label', text);
+    h1.innerHTML = text.split(' ').map((w) => `<span class="hw__w" aria-hidden="true">${[...w].map((c) => `<span class="hw__c">${c}</span>`).join('')}</span>`).join(' ');
+    const chars = [...h1.querySelectorAll<HTMLSpanElement>('.hw__c')];
+    if (!still) {
+      sec.classList.add('hw-anim');
+      const order = chars.map((_, i) => i).sort(() => Math.random() - 0.5);
+      requestAnimationFrame(() => order.forEach((ci, k) => setTimeout(() => chars[ci].classList.add('in'), 150 + (k / order.length) * 1100)));
+    }
+
+    // 1б. После прочтения буквы рассыпаются звёздной пылью: дошла прокрутка до буквы — она вспыхивает пылью и гаснет,
+    // пыль летит вверх своё время (не зависит от скорости прокрутки). Вернулись наверх — пыль слетается, буква собирается.
+    // (09.12): буква рассыпается, только когда САМА уходит под шапку, а не после 280 px прокрутки.
+    // Порог буквы = её строка в заголовке (0 — верхняя, 1 — нижняя) ± немного случайности, чтобы пыль шла не ровной линией.
+    const jit = chars.map(() => -0.12 + Math.random() * 0.3);
+    let thr: number[] = [];
+    function rows() {
+      const tops = chars.map((c) => c.offsetTop), lo = Math.min(...tops), hi = Math.max(...tops);
+      // у верхней строки случайность давала порог < 0 и буквы пропадали без прокрутки → порог не ниже 0,15
+      thr = tops.map((t, i) => Math.max(0.15, (hi > lo ? (t - lo) / (hi - lo) : 0.5) * 0.8 + 0.1 + jit[i]));
+    }
+    rows(); addEventListener('resize', rows);
+    const hdr = document.querySelector<HTMLElement>('.hdr');
+    const state = chars.map(() => false);
+    type Mote = { ci: number; t0: number; back: boolean; ox: number; oy: number; vx: number; vy: number; s: number; ph: number; silver: boolean };
+    let motes: Mote[] = [], dustReady = false, P = 0;
+    function burst(ci: number, back: boolean) {
+      const now = performance.now();
+      for (let k = 0; k < 16; k++) motes.push({ ci, t0: now, back, ox: Math.random(), oy: 0.15 + Math.random() * 0.75,
+        vx: (Math.random() - 0.5) * 70, vy: -(40 + Math.random() * 110), s: 0.8 + Math.random() * 1.6, ph: Math.random() * 6.28, silver: Math.random() < 0.3 });
+      if (!raf) raf = requestAnimationFrame(loop);
+    }
+    function applyDust() {
+      // линия шапки: низ шапки + запас; P = 0, когда верх заголовка дошёл до линии, P = 1 — когда до неё дошёл низ
+      const line = (hdr ? hdr.getBoundingClientRect().bottom : 70) + 16;
+      const r = h1.getBoundingClientRect();
+      P = (line - r.top) / Math.max(1, r.height);
+      chars.forEach((c, i) => {
+        const go = scrollY > 20 && P > thr[i]; // страница в самом верху — заголовок всегда целый
+        if (go !== state[i]) { state[i] = go; c.classList.toggle('gone', go); burst(i, !go); }
+      });
+    }
+
+    // 2. Вода, заря, отражение заголовка и золотая пыль — на одном холсте.
+    let w = 0, h = 0, d = 1, hz = 0, rects: { c: string; x: number; y: number; w: number; h: number }[] = [];
+    let font = '', grad: CanvasGradient | null = null;
+    const ref = document.createElement('canvas'), rx = ref.getContext('2d')!;
+    let refH = 0, top = 0;
+    const dust = Array.from({ length: 70 }, () => ({ u: Math.random(), v: Math.random(), s: 0.4 + Math.random() * 1.3, ph: Math.random() * 6.28, sp: 0.4 + Math.random() }));
+    const glints = Array.from({ length: 110 }, (_, i) => ({ u: Math.random(), v: Math.pow(Math.random(), 1.5), len: 6 + Math.random() * 36, ph: Math.random() * 6.28, gold: Math.random() > 0.35, i }));
+
+    function measure() {
+      d = Math.min(devicePixelRatio || 1, 2); w = sec.offsetWidth; h = sec.offsetHeight;
+      cv.width = w * d; cv.height = h * d; x.setTransform(d, 0, 0, d, 0, 0);
+      hz = sky.offsetTop + sky.offsetHeight;
+      const pct = (hz / h) * 100;
+      sec.style.setProperty('--hz', `${pct + 0.4}%`); sec.style.setProperty('--hz-b', `${pct}%`); sec.style.setProperty('--hz-a', `${pct - 5}%`);
+      const sr = sec.getBoundingClientRect(), cs = getComputedStyle(h1);
+      font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      if (plain) { rects = []; refH = 0; return; }
+      rects =chars.map((c) => { const r = c.getBoundingClientRect(); return { c: c.textContent!, x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height }; });
+      top = Math.min(...rects.map((r) => r.y)); const bottom = Math.max(...rects.map((r) => r.y + r.h));
+      refH = Math.ceil(bottom - top + 8);
+      // заголовок «вверх ногами» — заготовка отражения
+      ref.width = Math.ceil(w * d); ref.height = Math.ceil(refH * d);
+      rx.setTransform(d, 0, 0, d, 0, 0); rx.clearRect(0, 0, w, refH);
+      rx.font = font; rx.textBaseline = 'top';
+      grad = rx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0.2, '#c9a65a'); grad.addColorStop(0.45, '#f3dc9a'); grad.addColorStop(0.55, '#d9dde6'); grad.addColorStop(0.8, '#c9a65a');
+      rx.fillStyle = grad;
+      rx.save(); rx.translate(0, refH); rx.scale(1, -1);
+      rects.forEach((r) => rx.fillText(r.c, r.x, r.y - top + r.h * 0.12));
+      rx.restore();
+      // гасим книзу
+      rx.globalCompositeOperation = 'destination-in';
+      const f = rx.createLinearGradient(0, 0, 0, refH);
+      f.addColorStop(0, 'rgba(0,0,0,.55)'); f.addColorStop(0.4, 'rgba(0,0,0,.14)'); f.addColorStop(0.75, 'rgba(0,0,0,0)');
+      rx.fillStyle = f; rx.fillRect(0, 0, w, refH); rx.globalCompositeOperation = 'source-over';
+    }
+
+    const t0 = performance.now();
+    function draw(t: number) {
+      x.clearRect(0, 0, w, h);
+      const k = Math.min(1, (t - t0) / 1800); // появление отражения и пыли вместе с буквами
+      // заря за горизонтом — дышит
+      const breathe = 0.85 + 0.15 * Math.sin(t / 2600);
+      const g = x.createRadialGradient(w / 2, hz, 0, w / 2, hz, Math.min(w, 1100) * 0.45);
+      g.addColorStop(0, `rgba(243,214,150,${0.26 * breathe})`); g.addColorStop(0.45, `rgba(214,180,106,${0.06 * breathe})`); g.addColorStop(1, 'rgba(214,180,106,0)');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      // линия горизонта
+      const hl = x.createLinearGradient(0, 0, w, 0);
+      hl.addColorStop(0, 'rgba(243,220,154,0)'); hl.addColorStop(0.5, 'rgba(243,220,154,.55)'); hl.addColorStop(1, 'rgba(243,220,154,0)');
+      x.fillStyle = hl; x.fillRect(0, hz - 0.5, w, 1);
+      // отражение заголовка: дрожит полосками, как на волнах
+      if (refH) {
+        x.globalAlpha = k * (1 - state.filter(Boolean).length / chars.length);
+        const band = 2;
+        for (let y = 0; y < refH; y += band) {
+          const depth = y / refH;
+          const dx = Math.sin(y * 0.16 + t / 420) * (1.5 + depth * 7) + Math.sin(y * 0.05 - t / 900) * depth * 4;
+          x.drawImage(ref, 0, y * d, w * d, band * d, dx, hz + 3 + y * 0.62, w, band * 0.62 + 0.4);
+        }
+        x.globalAlpha = 1;
+      }
+      // блики на воде
+      for (const gl of glints) {
+        const y = hz + 6 + gl.v * (h - hz - 6);
+        const near = 1 - gl.v;
+        const spread = near * Math.min(w, 1100) * 0.32 + 30;
+        const cx = w / 2 + (gl.u - 0.5) * spread * 2 + Math.sin(t / 1300 + gl.ph) * 8;
+        const a = (0.1 + 0.3 * (0.5 + 0.5 * Math.sin(t / 700 + gl.ph))) * (0.4 + near * 0.6);
+        x.strokeStyle = gl.gold ? `rgba(243,220,154,${a})` : `rgba(217,221,230,${a * 0.8})`;
+        x.lineWidth = 1; x.beginPath(); x.moveTo(cx - gl.len / 2, y); x.lineTo(cx + gl.len / 2, y); x.stroke();
+      }
+      // буквы → звёздная пыль
+      if (motes.length && rects.length) {
+        const now = performance.now(), DUR = 1700;
+        motes = motes.filter((m) => now - m.t0 < DUR);
+        for (const m of motes) {
+          const r = rects[m.ci];
+          let q = (now - m.t0) / DUR; if (m.back) q = 1 - q;     // назад — пылинки слетаются в букву
+          const e = 1 - Math.pow(1 - q, 2);
+          const px = r.x + m.ox * r.w + m.vx * e + Math.sin(now / 300 + m.ph) * 3 * q;
+          const py = r.y + m.oy * r.h + m.vy * e;
+          const a = (m.back ? Math.sin(Math.min(1, q * 1.2) * Math.PI) : (q < 0.12 ? q / 0.12 : Math.pow(1 - q, 1.2))) * (0.6 + 0.4 * Math.sin(now / 120 + m.ph));
+          const col = m.silver ? '232,236,246' : '246,222,160';
+          x.fillStyle = `rgba(${col},${a * 0.28})`; x.beginPath(); x.arc(px, py, m.s * 2.6, 0, 6.29); x.fill();
+          x.fillStyle = `rgba(${col},${a})`; x.beginPath(); x.arc(px, py, m.s, 0, 6.29); x.fill();
+        }
+      }
+      // золотая пыль у заголовка: искры поднимаются и мерцают
+      if (rects.length) {
+        const left = Math.min(...rects.map((r) => r.x)), right = Math.max(...rects.map((r) => r.x + r.w));
+        for (const p of dust) {
+          const life = ((t / 1000) * p.sp * 0.12 + p.v) % 1;
+          const px = left + p.u * (right - left) + Math.sin(t / 1500 + p.ph) * 6;
+          const py = hz - life * (hz - top + 50);
+          const a = Math.sin(life * Math.PI) * (0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t / 300 + p.ph))) * k;
+          x.fillStyle = `rgba(243,220,154,${a})`;
+          x.beginPath(); x.arc(px, py, p.s, 0, 6.29); x.fill();
+        }
+      }
+    }
+
+    let raf = 0, visible = true, last = 0;
+    const loop = (t: number) => { if (t - last > 33 && !document.documentElement.classList.contains('motion-off')) { draw(t); last = t; } raf = visible ? requestAnimationFrame(loop) : 0; };
+    const start = () => {
+      measure();
+      if (still) { draw(t0 + 5000); return; }
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(loop); }).observe(sec);
+      raf = requestAnimationFrame(loop);
+    };
+    (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(start));
+    // после проявления букв (они чуть приподнимаются) — перемерить отражение точно по месту
+    setTimeout(() => {
+      if (still) return;
+      measure();
+      const hr = h1.getBoundingClientRect();
+      h1.style.setProperty('--hw-w', `${hr.width}px`); h1.style.setProperty('--hw-h', `${hr.height}px`);
+      chars.forEach((c) => { const r = c.getBoundingClientRect(); c.style.setProperty('--bx', `${hr.left - r.left}px`); c.style.setProperty('--by', `${hr.top - r.top}px`); });
+      sec.classList.add('hw-dust'); dustReady = true; rows(); applyDust();
+    }, 2400);
+    addEventListener('scroll', () => { if (dustReady && !plain) applyDust(); }, { passive: true });
+    // Переводчик браузера (Chrome: html.translated-ltr) не переводит заголовок, разбитый на буквы →
+    // при переводе возвращаем цельный текст, без пыли и отражения (вода и заря остаются)
+    let plain = false;
+    const toPlain = () => {
+      if (plain || !/translated/.test(document.documentElement.className)) return;
+      plain = true; dustReady = false; motes = [];
+      sec.classList.remove('hw-anim', 'hw-dust');
+      h1.removeAttribute('aria-label'); h1.textContent = text;
+      measure();
+    };
+    new MutationObserver(toPlain).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    let lastW = innerWidth;
+    addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) > 30) { lastW = innerWidth; measure(); if (still) draw(t0 + 5000); } });
+  });
+</script>

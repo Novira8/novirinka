@@ -1,0 +1,177 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SideRail from '../components/SideRail.astro';
+import WaterStrip from '../components/WaterStrip.astro';
+import CursorGlow from '../components/CursorGlow.astro';
+import { u, type Lang } from '../lib/links';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path: string;          // адрес этой страницы без языка, например '/services/'
+  jsonld?: object[];
+  sections?: { id: string; label: string }[];
+}
+const { lang, title, description, path, jsonld = [], sections = [] } = Astro.props;
+const enHref = path;
+const ruHref = '/ru' + path;
+const canonical = new URL(u(lang === 'ru' ? ruHref : enHref), Astro.site).href;
+const fontCss = `
+@font-face{font-family:'Cinzel';src:url('${u('/fonts/Cinzel.woff2')}') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Forum';src:url('${u('/fonts/Forum-Regular.woff2')}') format('woff2');font-display:swap}
+@font-face{font-family:'Great Vibes';src:url('${u('/fonts/GreatVibes-Regular.woff2')}') format('woff2');font-display:swap}
+@font-face{font-family:'Manrope';src:url('${u('/fonts/Manrope-wght.woff2')}') format('woff2');font-weight:200 800;font-display:swap}`;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a1433" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={new URL(u(enHref), Astro.site).href} />
+    <link rel="alternate" hreflang="ru" href={new URL(u(ruHref), Astro.site).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(u(enHref), Astro.site).href} />
+    <link rel="preload" href={u('/fonts/Manrope-wght.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={u(lang === 'ru' ? '/fonts/Forum-Regular.woff2' : '/fonts/Cinzel.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <style is:inline set:html={fontCss}></style>
+    <script is:inline>try{if(localStorage.getItem('nv-motion')==='off')document.documentElement.classList.add('motion-off')}catch(e){}</script>
+    {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  </head>
+  <body>
+    <canvas class="sky" aria-hidden="true"></canvas>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="ripple" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="3" result="n">
+          <animate attributeName="baseFrequency" dur="7s" values="0.012 0.09;0.014 0.11;0.012 0.09" repeatCount="indefinite" />
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+    <CursorGlow />
+    <div class="frame" aria-hidden="true"></div>
+    <WaterStrip />
+    {sections.length > 0 && <SideRail sections={sections} label={lang === 'ru' ? 'Разделы страницы' : 'On this page'} />}
+    <Header lang={lang} enHref={enHref} ruHref={ruHref} current={lang === 'ru' ? ruHref : enHref} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} enHref={enHref} ruHref={ruHref} />
+    <p class="mailtoast" role="status" aria-live="polite" hidden data-msg={lang === 'ru' ? 'Адрес скопирован: magic@novirinka.com. Можно вставить его в свою почту.' : 'Address copied: magic@novirinka.com. You can paste it into your email.'}></p>
+    <style is:global>
+      .mailtoast { position: fixed; z-index: 90; left: 50%; bottom: calc(var(--frame, 12px) + 28px); transform: translateX(-50%); max-width: min(92vw, 520px);
+        margin: 0; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--gold); background: rgba(6, 11, 29, 0.96); color: var(--ink);
+        font-size: 0.92rem; text-align: center; box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.7); }
+      @media (max-width: 900px) { .mailtoast { bottom: 100px; } }
+    </style>
+    <script>
+      // если у посетителя не настроена почтовая программа, ссылка mailto «молчит».
+      // Поэтому адрес ещё и копируется, и появляется подсказка. Сама ссылка тоже срабатывает (открывает почту, где она есть).
+      const toast = document.querySelector<HTMLElement>('.mailtoast');
+      let tm = 0;
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="mailto:"]');
+        if (!a || !toast) return;
+        navigator.clipboard?.writeText(a.href.slice(7)).then(() => {
+          toast.textContent = toast.dataset.msg!; toast.hidden = false;
+          clearTimeout(tm); tm = window.setTimeout(() => { toast.hidden = true; }, 5000);
+        }).catch(() => {});
+      });
+    </script>
+
+    <script>
+      // Звёздное небо: рисуется один раз (звёзды по seed), мерцают 2–3 звезды; без анимации, если человек её выключил.
+      const cv = document.querySelector<HTMLCanvasElement>('canvas.sky');
+      if (cv) {
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let stars: { x: number; y: number; r: number; a: number; gold: boolean; cross: boolean }[] = [];
+        let twinkle: number[] = [];
+        const ctx = cv.getContext('2d')!;
+        let w = 0, h = 0, d = 1;
+        const rnd = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        function build() {
+          d = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight;
+          cv!.width = w * d; cv!.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+          const r = rnd(42), n = Math.round((w * h) / 2600);
+          stars = [];
+          for (let k = 0; k < n; k++) {
+            const s = r();
+            stars.push({ x: r() * w, y: Math.pow(r(), 1.3) * h, r: s > 0.97 ? 1.5 : s > 0.85 ? 1.05 : 0.6, a: 0.3 + r() * 0.55, gold: s > 0.93, cross: s > 0.985 });
+          }
+          twinkle = stars.map((s, i) => (s.cross ? i : -1)).filter((i) => i >= 0).slice(0, 3);
+        }
+        // Звёзды сверкают, как кристаллы: лёгкий яркий блик-крестик, вспыхивает и гаснет
+        type Burst = { i: number; t0: number; life: number; sparks: unknown[] };
+        let bursts: Burst[] = [], nextAt = 0;
+        // блики по всему небу: по очереди слева, справа и в середине, чтобы по краям не было пустоты
+        const ZONES = [[0, 0.22], [0.78, 1], [0.22, 0.5], [0.5, 0.78], [0, 0.22], [0.78, 1]];
+        let zi = 0;
+        function spawn(t: number) {
+          const [z0, z1] = ZONES[zi++ % ZONES.length];
+          const busy = new Set(bursts.map((b) => b.i));
+          const pool = stars.map((s, i) => (s.r >= 0.6 && s.x >= z0 * w && s.x < z1 * w && !busy.has(i) ? i : -1)).filter((i) => i >= 0);
+          if (pool.length) {
+            const i = pool[Math.floor(Math.random() * pool.length)];
+            bursts.push({ i, t0: t, life: 1000 + Math.random() * 800, sparks: new Array(10 + Math.floor(Math.random() * 8)) });
+          }
+          nextAt = t + 220 + Math.random() * 380;
+        }
+        function draw(t: number) {
+          ctx.clearRect(0, 0, w, h);
+          stars.forEach((s, i) => {
+            let a = s.a;
+            if (!still && twinkle.includes(i)) a = s.a * (0.55 + 0.45 * Math.sin(t / 1400 + i));
+            ctx.fillStyle = s.gold ? `rgba(243,220,154,${a})` : `rgba(225,232,255,${a})`;
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+            if (s.cross) {
+              ctx.strokeStyle = `rgba(243,220,154,${a * 0.5})`; ctx.lineWidth = 0.6; ctx.beginPath();
+              ctx.moveTo(s.x - 6, s.y); ctx.lineTo(s.x + 6, s.y); ctx.moveTo(s.x, s.y - 6); ctx.lineTo(s.x, s.y + 6); ctx.stroke();
+            }
+          });
+          if (!still) {
+            if (t > nextAt) spawn(t);
+            bursts = bursts.filter((b) => t - b.t0 < b.life);
+            ctx.lineCap = 'round';
+            for (const b of bursts) {
+              const s = stars[b.i], age = t - b.t0, k = age / b.life;
+              const fl = Math.pow(Math.sin(k * Math.PI), 1.6); // плавно вспыхнуть и погаснуть
+              const L = 7 + b.sparks.length * 0.55, l2 = L * 0.45;
+              const g0 = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 5);
+              g0.addColorStop(0, `rgba(255,252,240,${0.95 * fl})`); g0.addColorStop(1, 'rgba(243,220,154,0)');
+              ctx.fillStyle = g0; ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, 7); ctx.fill();
+              const ray = (dx: number, dy: number, len: number, a: number) => {
+                const gr = ctx.createLinearGradient(s.x - dx * len, s.y - dy * len, s.x + dx * len, s.y + dy * len);
+                gr.addColorStop(0, 'rgba(255,248,225,0)'); gr.addColorStop(0.5, `rgba(255,250,235,${a})`); gr.addColorStop(1, 'rgba(255,248,225,0)');
+                ctx.strokeStyle = gr; ctx.lineWidth = 0.9; ctx.beginPath();
+                ctx.moveTo(s.x - dx * len, s.y - dy * len); ctx.lineTo(s.x + dx * len, s.y + dy * len); ctx.stroke();
+              };
+              ray(1, 0, L * fl, 0.95 * fl); ray(0, 1, L * fl, 0.95 * fl);
+              ray(0.707, 0.707, l2 * fl, 0.5 * fl); ray(0.707, -0.707, l2 * fl, 0.5 * fl);
+            }
+          }
+          const g = ctx.createRadialGradient(w * 0.5, h * 1.08, 0, w * 0.5, h * 1.08, Math.max(w, h) * 0.6);
+          g.addColorStop(0, 'rgba(214,180,106,.08)'); g.addColorStop(1, 'rgba(214,180,106,0)');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        }
+        build(); draw(0);
+        let lastW = innerWidth;
+        addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; build(); bursts = []; draw(0); } });
+        if (!still) {
+          let last = 0;
+          const loop = (t: number) => { if (!document.hidden && !document.documentElement.classList.contains('motion-off') && t - last > 33) { draw(t); last = t; } requestAnimationFrame(loop); };
+          requestAnimationFrame(loop);
+        }
+      }
+    </script>
+  </body>
+</html>
