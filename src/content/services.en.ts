@@ -7,6 +7,8 @@ export const services = {
     title: 'Websites, bots and visuals for small business — Novirinka',
     description:
       'Websites from €75, ready in 1 to 7 days. Telegram bots from €85, product videos from €30. Open prices and a calculator. Iryna Novorodovska, Italy.',
+    // ДАТА ЦЕН — менять ВРУЧНУЮ, когда меняются цены (👑 Ирина 14.12: не автоматом при каждой сборке). Обе строки + RU-файл.
+    updated: { iso: '2026-12-14', text: 'Prices updated 14 December 2026' },
   },
   // Разделы сбоку (точка «вы здесь»)
   rail: [

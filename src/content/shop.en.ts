@@ -10,6 +10,8 @@ export const shop = {
     title: 'Digital cards and gift certificates from Italy — Novirinka',
     description:
       'Musical QR cards, Kiki video cards, lucky cats, gift certificates for clients and a card with any name in 1 day. Oil-style, made with AI tools. On Etsy.',
+    // ДАТА — менять ВРУЧНУЮ, когда меняются товары на странице (👑 Ирина 14.12). Обе строки + RU-файл.
+    updated: { iso: '2026-12-14', text: 'Updated 14 December 2026' },
   },
   rail: [
     { id: 'top', label: 'Shop' },

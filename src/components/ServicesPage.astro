@@ -41,6 +41,8 @@ const jsonld = [
     '@type': 'FAQPage',
     mainEntity: c.faq.items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   },
+  // дата обновления цен — та же, что видна на странице (меняется вручную в content)
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: c.meta.title, inLanguage: lang, dateModified: c.meta.updated.iso },
 ];
 ---
 <Base lang={lang} title={c.meta.title} description={c.meta.description} path="/services/" jsonld={jsonld} sections={c.rail}>
@@ -91,6 +93,7 @@ const jsonld = [
     <div class="prices__side">
       <h2 id="prices-h" class="sec-h">{c.prices.h2}</h2>
       <p class="note">{c.prices.intro}</p>
+      <p class="updated"><time datetime={c.meta.updated.iso}>{c.meta.updated.text}</time></p>
       <a class="btn" href={quote}>{c.prices.cta}</a>
     </div>
     <div class="prices__menu">
@@ -153,6 +156,7 @@ const jsonld = [
   /* 1 */
   .hero__lead { max-width: 58ch; font-size: clamp(1.02rem, 1.5vw, 1.15rem); color: var(--ink); }
   .hero__lead2 { margin-top: 10px; max-width: 58ch; color: var(--ink-soft); }
+  .updated { font-size: 0.82rem; color: var(--ink-soft); opacity: 0.85; letter-spacing: 0.02em; }
   .hero__act { margin-top: clamp(22px, 3.5vh, 32px); display: grid; justify-items: center; gap: 12px; }
   .hero__by { margin-top: clamp(28px, 5vh, 44px); max-width: 70ch; font-size: 0.85rem; letter-spacing: 0.02em; color: var(--ink-soft); }
   /* части подписи не рвутся посередине («I live in Italy» — целиком на одной строке) */
