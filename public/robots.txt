@@ -15,3 +15,5 @@ Disallow: /
 
 User-agent: CCBot
 Disallow: /
+
+Sitemap: https://novirinka.com/sitemap-index.xml
