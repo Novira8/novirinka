@@ -39,10 +39,10 @@ const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undef
           const frame = (file: string) => (
             <button class="art__frame" type="button" aria-label={`${L(work.open)}: ${L(it.cap)}`}
               data-kind={it.video ? 'video' : 'img'} data-src={src(file, it.video ? 'mp4' : 'webp')} data-poster={src(file, 'webp')}
-              data-w={it.w} data-h={it.h} data-cap={L(it.cap)}>
+              data-w={it.w} data-h={it.h} data-cap={L(it.cap)} data-alt={it.alt ? L(it.alt) : ''}>
               {it.video
                 ? <video class="art__m" muted loop playsinline preload="none" poster={src(file, 'webp')} width={it.w} height={it.h} aria-hidden="true"><source src={src(file, 'mp4')} type="video/mp4" /></video>
-                : <img class="art__m" src={src(file, 'webp')} alt="" width={it.w} height={it.h} loading="lazy" decoding="async" />}
+                : <img class="art__m" src={src(file, 'webp')} alt={it.alt ? L(it.alt) : ''} width={it.w} height={it.h} loading="lazy" decoding="async" />}
             </button>
           );
           return it.stack ? (
@@ -165,6 +165,8 @@ const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undef
       box.innerHTML = d.kind === 'video'
         ? `<video src="${d.src}" poster="${d.poster}" width="${d.w}" height="${d.h}" controls muted loop playsinline ${still() ? '' : 'autoplay'}></video>`
         : `<img src="${d.src}" width="${d.w}" height="${d.h}" alt="">`;
+      const big = box.querySelector('img');
+      if (big) big.alt = d.alt || ''; // подпись через свойство, не в строку HTML (кавычки в тексте не ломают разметку)
       cap.textContent = d.cap || '';
       vids.forEach((v) => v.pause());
       dlg.showModal();

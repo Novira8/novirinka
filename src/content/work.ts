@@ -8,11 +8,12 @@
 //   по ширине ровными промежутками (как картины на стене). `crop` — только где разрешено: дашборд чуть с обеих сторон
 //   (по центру), Dolcezza — верх страницы (чтобы стала крупнее). `stack` — две работы одна над другой в одной раме-колонке.
 export type T = { en: string; ru: string };
-export type WorkItem = { file: string; video?: boolean; w: number; h: number; crop?: number; pos?: string; stack?: string[]; tag: T; cap: T };
+// alt — подпись картинки для Google и незрячих: что ВИДНО на работе (👑 Ирина 14.12), лотос-декор остаётся пустым
+export type WorkItem = { file: string; video?: boolean; w: number; h: number; crop?: number; pos?: string; stack?: string[]; tag: T; cap: T; alt?: T };
 export type Hall = { id: string; fill?: boolean; title: T; story: T; price: T; items: WorkItem[] };
 
 const V = (file: string, tag: T, cap: T, w = 540, h = 960): WorkItem => ({ file, video: true, w, h, tag, cap });
-const I = (file: string, w: number, h: number, tag: T, cap: T, o: { crop?: number; pos?: string; stack?: string[] } = {}): WorkItem => ({ file, w, h, tag, cap, ...o });
+const I = (file: string, w: number, h: number, tag: T, cap: T, o: { crop?: number; pos?: string; stack?: string[]; alt?: T } = {}): WorkItem => ({ file, w, h, tag, cap, ...o });
 
 const tVideo = { en: 'Video', ru: 'Видео' };
 const tCard = { en: 'Musical card', ru: 'Музыкальная открытка' };
@@ -69,8 +70,10 @@ export const work = {
       story: { en: 'Gift certificates with an oil-style painting: for a business and for the holidays.', ru: 'Подарочные сертификаты с картиной в стиле масла: для бизнеса и к праздникам.' },
       price: { en: 'Gift certificate design: from €25 →', ru: 'Дизайн сертификата: от 25 € →' },
       items: [
-        I('certificate-m3', 1000, 512, { en: 'For a business', ru: 'Для бизнеса' }, { en: 'Thank partners and clients with a painting of Italy.', ru: 'Благодарность партнёрам и клиентам с картиной Италии.' }),
-        I('certificate-r07', 1000, 512, { en: 'For Christmas', ru: 'К Рождеству' }, { en: 'A holiday gift with a Christmas tree in Italy.', ru: 'Праздничный подарок с рождественской ёлкой в Италии.' }),
+        I('certificate-m3', 1000, 512, { en: 'For a business', ru: 'Для бизнеса' }, { en: 'Thank partners and clients with a painting of Italy.', ru: 'Благодарность партнёрам и клиентам с картиной Италии.' },
+          { alt: { en: 'Gift certificate for business partners: an oil-style painting of an old stone bridge over a river in Rome at sunset, with For, From and Gift lines.', ru: 'Подарочный сертификат для партнёров: картина в стиле масла, старый каменный мост над рекой в Риме на закате, строки «Кому», «От кого», «Подарок».' } }),
+        I('certificate-r07', 1000, 512, { en: 'For Christmas', ru: 'К Рождеству' }, { en: 'A holiday gift with a Christmas tree in Italy.', ru: 'Праздничный подарок с рождественской ёлкой в Италии.' },
+          { alt: { en: 'Christmas gift certificate: an oil-style painting of a decorated tree on a piazza in Rome, twin domed churches behind it at sunset.', ru: 'Рождественский сертификат: картина в стиле масла, нарядная ёлка на площади в Риме, за ней две церкви-близнеца с куполами на закате.' } }),
       ],
     },
     {
@@ -79,9 +82,10 @@ export const work = {
       story: { en: 'Websites, calculators and posts that work for a business.', ru: 'Сайты, калькуляторы и посты, которые работают на дело.' },
       price: { en: 'Website for a business: from €125 →', ru: 'Сайт для бизнеса: от 125 € →' },
       items: [
-        I('dolcezza-site', 462, 1000, { en: 'Website', ru: 'Сайт' }, { en: 'Website for a home bakery, with a cake price calculator.', ru: 'Сайт для домашней кондитерской с калькулятором цены торта.' }, { crop: 0.62, pos: 'top' }),
-        I('dashboard', 1000, 625, { en: 'Dashboard', ru: 'Дашборд' }, { en: 'Sales dashboard: numbers you can read at a glance.', ru: 'Дашборд продаж: цифры понятны с первого взгляда.' }, { crop: 1.25, pos: 'center top' }),
-        I('mike-pc-post', 1000, 1000, { en: 'Social post', ru: 'Пост' }, { en: 'Social media post for a computer repair shop.', ru: 'Пост для соцсетей мастерской по ремонту компьютеров.' }),
+        I('dolcezza-site', 462, 1000, { en: 'Website', ru: 'Сайт' }, { en: 'Website for a home bakery, with a cake price calculator.', ru: 'Сайт для домашней кондитерской с калькулятором цены торта.' }, { crop: 0.62, pos: 'top', alt: { en: 'Phone view of the Dolcezza home bakery website: a lilac cake with purple butterflies and gold rings, cakes made to order in Navelli.', ru: 'Сайт домашней кондитерской Dolcezza на экране телефона: сиреневый торт с бабочками и золотыми кольцами, торты на заказ в Навелли.' } }),
+        I('dashboard', 1000, 625, { en: 'Dashboard', ru: 'Дашборд' }, { en: 'Sales dashboard: numbers you can read at a glance.', ru: 'Дашборд продаж: цифры понятны с первого взгляда.' }, { crop: 1.25, pos: 'center top', alt: { en: 'Sales dashboard for a household goods supplier: revenue cards and a monthly bar chart of sales to retail chains, 2017 to 2020.', ru: 'Дашборд продаж поставщика товаров для дома: карточки выручки и столбики продаж в торговые сети по месяцам, 2017–2020.' } }),
+        I('mike-pc-post', 1000, 1000, { en: 'Social post', ru: 'Пост' }, { en: 'Social media post for a computer repair shop.', ru: 'Пост для соцсетей мастерской по ремонту компьютеров.' },
+          { alt: { en: 'Square social media post for a computer repair shop: dark background, orange chip icon, warranty, free diagnostics and a booking button.', ru: 'Квадратный пост для мастерской по ремонту компьютеров: тёмный фон, оранжевый значок микросхемы, гарантия, бесплатная диагностика и кнопка записи.' } }),
       ],
     },
   ] as Hall[],
