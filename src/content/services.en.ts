@@ -3,9 +3,10 @@
 
 export const services = {
   meta: {
-    title: 'Websites, Telegram bots and visuals for small business — Novirinka',
+    // ≤60 / ≤160 знаков, цифры в начале (GEO, 👑 Ирина 14.12); цены сверять с разделом prices ниже
+    title: 'Websites, bots and visuals for small business — Novirinka',
     description:
-      'A simple, beautiful website for your business. Telegram helpers, product videos, print and packaging design. Open prices and a calculator. Iryna Novorodovska, living in Italy.',
+      'Websites from €75, ready in 1 to 7 days. Telegram bots from €85, product videos from €30. Open prices and a calculator. Iryna Novorodovska, Italy.',
   },
   // Разделы сбоку (точка «вы здесь»)
   rail: [

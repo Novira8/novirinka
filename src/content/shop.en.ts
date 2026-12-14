@@ -6,9 +6,10 @@ const L = (id: string) => `https://www.etsy.com/listing/${id}`;
 
 export const shop = {
   meta: {
-    title: 'Digital greeting cards and gift certificates from Italy — Novirinka shop',
+    // ≤60 / ≤160 знаков (GEO, 👑 Ирина 14.12): котики и «для клиентов» у сертификатов — обязательно
+    title: 'Digital cards and gift certificates from Italy — Novirinka',
     description:
-      'Musical QR Christmas cards, Kiki video cards, gift certificates for your clients, a Christmas card with any name and lucky cats. Created with AI tools in the style of oil painting. Buy on Etsy, instant download.',
+      'Musical QR cards, Kiki video cards, lucky cats, gift certificates for clients and a card with any name in 1 day. Oil-style, made with AI tools. On Etsy.',
   },
   rail: [
     { id: 'top', label: 'Shop' },
