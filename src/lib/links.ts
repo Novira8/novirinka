@@ -19,6 +19,8 @@ export const NAV = {
   en: [
     { href: '/shop/', label: 'Shop', sign: 'lotus' },
     { href: '/services/', label: 'Services', sign: 'siyanie' },
+    // 15.12.2026 (👑 Ирина): «Галерея» ведёт в залы работ на странице Services. Отдельная страница — после ответа куратора.
+    { href: '/services/#work', label: 'Gallery', sign: '' },
     // Work пока скрыт.
     // { href: '/work/', label: 'Work', sign: '' },
     // About и Reviews пока скрыты.
@@ -28,6 +30,7 @@ export const NAV = {
   ru: [
     { href: '/ru/shop/', label: 'Магазин', sign: 'lotus' },
     { href: '/ru/services/', label: 'Услуги', sign: 'siyanie' },
+    { href: '/ru/services/#work', label: 'Галерея', sign: '' },
     // { href: '/ru/work/', label: 'Работы', sign: '' },
     // { href: '/ru/about/', label: 'Обо мне', sign: 'kartush' },
     // { href: '/ru/reviews/', label: 'Отзывы', sign: 'ankh-heart' },
