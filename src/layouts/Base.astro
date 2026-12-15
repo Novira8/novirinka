@@ -40,6 +40,8 @@ const fontCss = `
     <link rel="preload" href={u('/fonts/Manrope-wght.woff2')} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={u(lang === 'ru' ? '/fonts/Forum-Regular.woff2' : '/fonts/Cinzel.woff2')} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    {/* 15.12.2026: подтверждение сайта в Pinterest (открытый код, не ключ). Не удалять — иначе подтверждение слетит. */}
+    <meta name="p:domain_verify" content="8285eb8135381241d1e1a49729042806" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
