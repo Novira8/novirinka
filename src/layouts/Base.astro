@@ -44,7 +44,10 @@ const fontCss = `
     <meta name="p:domain_verify" content="8285eb8135381241d1e1a49729042806" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    {/* 15.12.2026 Rich Pins (Pinterest): тип article + имя сайта — тогда пин сам подтягивает заголовок, описание и «Novirinka». */}
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Novirinka" />
+    <meta property="og:locale" content={lang === 'ru' ? 'ru_RU' : 'en_US'} />
     <meta property="og:url" content={canonical} />
     <style is:inline set:html={fontCss}></style>
     <script is:inline>try{if(localStorage.getItem('nv-motion')==='off')document.documentElement.classList.add('motion-off')}catch(e){}</script>
