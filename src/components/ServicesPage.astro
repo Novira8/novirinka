@@ -79,7 +79,7 @@ const jsonld = [
       <ul class="why__list">
         {c.why.items.map((t) => (
           <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l1.9 7.1 7.1 1.9-7.1 1.9L12 19.5l-1.9-7.1L3 10.5l7.1-1.9z" /><circle cx="12" cy="10.5" r="1.2" /></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 1.5l1.9 7.1 7.1 1.9-7.1 1.9L12 19.5l-1.9-7.1L3 10.5l7.1-1.9z" /><circle cx="12" cy="10.5" r="1.2" /></svg>
             <p>{t}</p>
           </li>
         ))}
@@ -133,7 +133,7 @@ const jsonld = [
     <div class="faq__list">
       {c.faq.items.map((f) => (
         <details>
-          <summary><span>{f.q}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
+          <summary><span>{f.q}</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
           <p>{f.a}</p>
         </details>
       ))}

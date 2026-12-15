@@ -13,7 +13,9 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://novirinka.com',
   base: process.env.BASE_PATH || '/',
   trailingSlash: 'always',
-  build: { format: 'directory' },
+  // 15.12.2026: оформление встроено в каждую страницу — у Ирины не загрузился отдельный CSS
+  // и значок-звёздочка стал огромным и чёрным. Так страница всегда приходит вместе со своим видом.
+  build: { format: 'directory', inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
   integrations: [
     sitemap({
