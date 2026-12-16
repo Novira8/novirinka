@@ -1,0 +1,190 @@
+---
+// Главная «Котик-часы» (16.12.2026, 👑 Ирина: котик чуть правее центра, вариант 3 — приветствие по времени + фраза про кота-зазывалу + две двери).
+// Стрелки-лапки показывают время посетителя (с его устройства, никуда не отправляется). Без JS — «Добро пожаловать» и 10:10.
+// Слои котика: public/img/kotik-chasy (скрипт etsy/maneki/oboi/chasy_web.py + vyrezat_web.py). Центр циферблата: 62.87 % / 68.76 %.
+import Base from '../layouts/Base.astro';
+import { u, type Lang } from '../lib/links';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ru = lang === 'ru';
+const t = ru ? {
+  title: 'Novirinka: сайты, Telegram-боты, видео и открытки с ИИ',
+  description: 'Сайты для малого бизнеса за 1–7 дней, Telegram-боты, видео и открытки, созданные с помощью ИИ. Novirinka, Италия.',
+  h1: 'Novirinka: сайты, боты, видео и открытки',
+  hello: 'Добро пожаловать',
+  greet: ['Доброй ночи', 'Доброе утро', 'Добрый день', 'Добрый вечер'],  // 👑 16.12: без точки
+  time: 'У вас сейчас',
+  // 👑 16.12: текст Ирины (про Японию не пишем)
+  cat: 'Идеальный момент, чтобы запустить идею.',
+  we: 'Сайты, боты и видео бережно берут на себя поиск клиентов, пока вы заняты главным.',
+  we2: 'А для близких всегда найдутся простые и душевные подарки.',
+  gifts: 'Подарки', biz: 'Для вашего дела',
+  shop: '/ru/shop/', services: '/ru/services/',
+  alt: 'Котик Манэки-нэко с часами на груди',
+} : {
+  title: 'Novirinka: websites, Telegram bots, video and AI cards',
+  description: 'Websites for small businesses in 1–7 days, Telegram bots, video, and greeting cards created with AI tools. Novirinka, Italy.',
+  h1: 'Novirinka: websites, bots, video and cards',
+  hello: 'Welcome',
+  greet: ['Good night', 'Good morning', 'Good afternoon', 'Good evening'],
+  time: "It's",
+  timeEnd: ' where you are.',
+  cat: 'The perfect moment to launch an idea.',
+  we: 'Websites, bots and videos gently take over the search for customers while you focus on what matters.',
+  we2: 'And for the people you love, there are always simple, heartfelt gifts.',
+  gifts: 'Gifts', biz: 'For your business',
+  shop: '/shop/', services: '/services/',
+  alt: 'A Maneki-neko cat with a clock on its chest',
+};
+const K = (f: string) => u('/img/kotik-chasy/' + f);
+---
+<Base lang={lang} title={t.title} description={t.description} path="/">
+  <section class="hc" aria-labelledby="hc-h">
+    <h1 id="hc-h" class="visually-hidden">{t.h1}</h1>
+    <div class="hc__text">
+      <p class="hc__greet" data-greet={JSON.stringify(t.greet)}>{t.hello}</p>
+      <p class="hc__time" hidden>{t.time} <time class="hc__clock"></time>{'timeEnd' in t ? t.timeEnd : '.'}</p>
+      <p class="hc__cat">{t.cat}</p>
+      <p class="hc__we">{t.we}</p>
+      <p class="hc__we">{t.we2}<span class="hc__wing" aria-hidden="true"><svg viewBox="0 0 13 12"><path d="M6.5 12 L1 6.2 A3.1 3.1 0 0 1 6.5 2 A3.1 3.1 0 0 1 12 6.2 Z" /></svg></span></p>
+      <div class="hc__doors">
+        <a class="btn btn--ghost" href={u(t.shop)}>{t.gifts}</a>
+        <a class="btn" href={u(t.services)}>{t.biz}</a>
+      </div>
+    </div>
+    <div class="hc__cat-wrap">
+      <div class="kc" role="img" aria-label={t.alt}>
+        <img class="kc__l" src={K('kotik.webp')} alt="" width="747" height="1171" />
+        <img class="kc__l kc__son" src={K('glaza_sonnye.webp')} alt="" width="747" height="1171" />
+        <img class="kc__l kc__zak" src={K('glaza_zakryty.webp')} alt="" width="747" height="1171" />
+        <img class="kc__l kc__blk" src={K('glaza_zakryty.webp')} alt="" width="747" height="1171" />
+        <img class="kc__l kc__h" src={K('ruka_chas.webp')} alt="" width="747" height="1171" style="--a:305deg" />
+        <img class="kc__l kc__m" src={K('ruka_min.webp')} alt="" width="747" height="1171" style="--a:60deg" />
+        <img class="kc__l" src={K('kamen.webp')} alt="" width="747" height="1171" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* 👑 16.12: котик слева, в центре своей половины; текст справа — на освещённой стороне котика (свет падает справа) */
+  .hc { min-height: 100svh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: clamp(20px, 3vw, 48px);
+    padding: 24px var(--pad) 40px; }
+  .hc__text { justify-self: start; max-width: 31rem; padding-top: clamp(96px, 17vh, 170px); padding-bottom: 70px; }
+  /* 👑 16.12: на главной подложка шапки только под самим лого — иначе она ложится полосой на голову котика */
+  /* 👑 16.12: на главной лого с меню — в правом верхнем углу, поменьше; подложки-полосы нет */
+  :global(.hdr.hdr.hdr) { justify-content: flex-end; }
+  :global(.hdr.hdr.hdr::before) { display: none; }
+  :global(.hdr.hdr.hdr .hdr-logo) { font-size: 19px; }
+  /* 👑 16.12: приветствие «под лого» — как «УЗНАТЬ ЦЕНУ» в шапке: заглавные, разрядка, золото с переливом */
+  .hc__greet { margin: 0; font-family: var(--f-head); font-size: clamp(2rem, 3.9vw, 3.1rem); line-height: 1.15; text-transform: uppercase; letter-spacing: 0.12em;
+    background: linear-gradient(180deg, #fff0c4, #e8b85a 55%, #a97a2e); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(3, 6, 18, 0.6)); }
+  .hc__greet::after { content: ''; display: block; width: 4.2em; height: 1px; margin-top: 0.35em; background: linear-gradient(90deg, #b8862f, #f3dc9a 50%, transparent); }
+  .hc__time { margin: 10px 0 0; font-size: clamp(1.05rem, 1.5vw, 1.25rem); color: var(--ink); }
+  .hc__clock { color: var(--gold-light); font-variant-numeric: tabular-nums; }
+  .hc__cat { margin: 20px 0 0; font-family: var(--f-head); font-size: clamp(1.2rem, 1.8vw, 1.5rem); line-height: 1.45; letter-spacing: 0.04em; color: var(--gold-light); }
+  /* 👑 16.12: текст ярче — как ссылки в подвале (Telegram · @Novirinka) */
+  .hc__we { margin: 12px 0 0; color: var(--ink); line-height: 1.6; }
+  .hc__doors { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
+  /* 👑 16.12: кнопки на главной поменьше — не спорят с текстом и не уходят под воду */
+  .hc__doors .btn { min-height: 44px; padding: 10px 22px; font-size: 0.9rem; }
+  /* 👑 16.12: в конце строки про близких — золотое сердечко с «крылышками», как полоса с сердечком под «Узнать цену» */
+  .hc__wing { position: relative; display: inline-block; width: 3.6em; height: 1em; margin-left: 0.6em; vertical-align: -0.1em; }
+  .hc__wing::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+    background: linear-gradient(90deg, rgba(184, 134, 47, 0), #f3dc9a 35%, #f3dc9a 65%, rgba(184, 134, 47, 0)); }
+  .hc__wing svg { position: absolute; left: 50%; top: 50%; width: 0.85em; transform: translate(-50%, -45%); fill: var(--gold-light);
+    filter: drop-shadow(0 0 2px rgba(7, 13, 36, 0.95)) drop-shadow(0 0 6px rgba(243, 220, 154, 0.6)); }
+
+  /* котик: в центре левой половины, золотое свечение со стороны света (справа), лёгкое «дыхание».
+     Высота = экран минус шапка и полоска воды, чтобы уши не уходили под шапку. */
+  .hc__cat-wrap { order: -1; justify-self: center; position: relative; }
+  .kc { position: relative; overflow: hidden; height: clamp(320px, calc(100svh - 70px), 1000px); aspect-ratio: 747 / 1171; animation: breathe 7s ease-in-out infinite; }
+  .kc__l { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .kc__h, .kc__m { transform-origin: 62.87% 68.76%; transform: rotate(var(--a)); }
+  /* глаза по времени суток (👑 Ирина 07.12): утро — сонные, день — открыты, вечер — тяжелеют, ночь — закрыты; иногда моргает */
+  .kc__son, .kc__zak { opacity: 0; transition: opacity 1.6s ease-in-out; }
+  .kc[data-eyes='sonnye'] .kc__son { opacity: 1; }
+  .kc[data-eyes='zakryty'] .kc__zak { opacity: 1; }
+  .kc__blk { opacity: 0; transition: opacity 0.07s linear; }   /* моргание — свой быстрый слой: закрыл и сразу открыл */
+  .kc.blink .kc__blk { opacity: 1; }
+  .kc__h.go, .kc__m.go { transition: transform 1.2s cubic-bezier(0.34, 1.4, 0.64, 1); }
+  .kc::after { content: ''; position: absolute; left: 12%; right: 8%; bottom: 1%; height: 5%; border-radius: 50%; z-index: -1;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent); }
+  @keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  /* низкое окно ноутбука: текст плотнее, чтобы кнопки не уходили под полоску воды */
+  @media (max-height: 620px) and (min-width: 821px) {
+    .hc__text { padding-top: 84px; padding-bottom: 56px; }
+    .hc__greet { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+    .hc__cat { margin-top: 14px; font-size: 1.15rem; }
+    .hc__we { margin-top: 8px; line-height: 1.5; }
+    .hc__doors { margin-top: 18px; }
+  }
+  @media (max-width: 820px) {
+    .hc { grid-template-columns: 1fr; gap: 10px; padding: 175px var(--pad) 40px; text-align: center; }
+    .hc__text { justify-self: center; display: contents; }
+    .hc__greet::after { margin-inline: auto; }
+    .hc__greet, .hc__time { order: 0; }
+    .hc__cat-wrap { order: 1; justify-self: center; padding-left: 0; margin: 14px 0 4px; }
+    .kc { height: 54vh; }
+    .hc__cat, .hc__we, .hc__doors { order: 2; }
+    .hc__cat { margin-top: 10px; }
+    .hc__doors { justify-content: center; margin-bottom: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .kc { animation: none; } }
+  :global(html.motion-off) .kc { animation: none; }
+</style>
+
+<script>
+  // время и приветствие — с устройства посетителя; ничего не отправляется
+  const greetEl = document.querySelector<HTMLElement>('.hc__greet')!;
+  const timeEl = document.querySelector<HTMLElement>('.hc__time')!;
+  const clock = document.querySelector<HTMLElement>('.hc__clock')!;
+  const hh = document.querySelector<HTMLElement>('.kc__h')!, mm = document.querySelector<HTMLElement>('.kc__m')!;
+  const greets: string[] = JSON.parse(greetEl.dataset.greet!);
+  const test = new URLSearchParams(location.search).get('t'); // ?t=23:40 — для проверки
+  const now = () => { if (test) { const [a, b] = test.split(':').map(Number); const d = new Date(); d.setHours(a, b, 0); return d; } return new Date(); };
+  const fmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+  let hTurns = 0, mTurns = 0, lastH = -1, lastM = -1;
+  const tick = () => {
+    const d = now(), h = d.getHours(), m = d.getMinutes();
+    greetEl.textContent = greets[h < 5 || h >= 23 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3];
+    // 👑 16.12: формат времени — как привык посетитель (браузер сам решает: США «8:19 PM», Европа «20:19»)
+    clock.textContent = fmt.format(d);
+    clock.setAttribute('datetime', `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+    timeEl.hidden = false;
+    // углы растут без скачка назад через 12 (иначе стрелка проворачивается обратно)
+    const ha = (h % 12 + m / 60) * 30, ma = m * 6;
+    if (lastH >= 0 && ha < lastH) hTurns++; if (lastM >= 0 && ma < lastM) mTurns++;
+    lastH = ha; lastM = ma;
+    hh.style.setProperty('--a', `${ha + hTurns * 360}deg`); mm.style.setProperty('--a', `${ma + mTurns * 360}deg`);
+  };
+  // первый раз стрелки «подходят» с 10:10 к настоящему времени
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) tick();
+  else requestAnimationFrame(() => { hh.classList.add('go'); mm.classList.add('go'); requestAnimationFrame(() => setTimeout(tick, 400)); });
+  setInterval(tick, 15000);
+
+  // глаза: по часам посетителя; днём и вечером моргает раз в 4–9 с; наведёшь/коснёшься спящего — приоткроет глаза
+  const kc = document.querySelector<HTMLElement>('.kc')!;
+  let wake = 0;
+  const eyes = () => {
+    const h = now().getHours();
+    const st = h >= 22 || h < 6 ? 'zakryty' : h < 10 || h >= 19 ? 'sonnye' : 'otkryty';
+    kc.dataset.eyes = Date.now() < wake ? (st === 'zakryty' ? 'sonnye' : 'otkryty') : st;
+  };
+  eyes(); setInterval(eyes, 1000);
+  const poke = () => { wake = Date.now() + 2500; eyes(); };
+  kc.addEventListener('pointerenter', poke); kc.addEventListener('click', poke);
+  if (!still) {
+    const blink = () => {
+      if (kc.dataset.eyes !== 'zakryty' && !document.hidden && !document.documentElement.classList.contains('motion-off')) {
+        kc.classList.add('blink'); setTimeout(() => kc.classList.remove('blink'), 150);
+      }
+      setTimeout(blink, 4000 + Math.random() * 5000);
+    };
+    setTimeout(blink, 2500);
+  }
+</script>

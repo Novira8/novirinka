@@ -21,7 +21,8 @@ const year = 2026;
     <nav class="ftr__col" aria-label={ru ? 'Сайт' : 'Site'}>
       <p class="ftr__h">{ru ? 'Сайт' : 'Site'}</p>
       <ul>
-        {NAV[lang].map((i) => <li><a href={u(i.href)}>{i.label}</a></li>)}
+        {/* 16.12: в NAV теперь есть «Узнать цену» — в подвале она уже стоит ниже, второй раз не показываем */}
+        {NAV[lang].filter((i) => !i.href.includes('/quote/')).map((i) => <li><a href={u(i.href)}>{i.label}</a></li>)}
         <li><a href={u(t.quoteHref)}>{t.quote}</a></li>
       </ul>
     </nav>

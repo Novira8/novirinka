@@ -17,6 +17,8 @@ export const EXT = {
 
 export const NAV = {
   en: [
+    // 16.12.2026 (👑 Ирина): появилась главная — первым пунктом, иначе на неё не вернуться
+    { href: '/', label: 'Home', sign: '' },
     { href: '/shop/', label: 'Shop', sign: 'lotus' },
     { href: '/services/', label: 'Services', sign: 'siyanie' },
     // 15.12.2026 (👑 Ирина): «Галерея» ведёт в залы работ на странице Services. Отдельная страница — после ответа куратора.
@@ -31,6 +33,7 @@ export const NAV = {
     // { href: '/reviews/', label: 'Reviews', sign: 'ankh-heart' },
   ],
   ru: [
+    { href: '/ru/', label: 'Главная', sign: '' },
     { href: '/ru/shop/', label: 'Магазин', sign: 'lotus' },
     { href: '/ru/services/', label: 'Услуги', sign: 'siyanie' },
     { href: '/ru/services/#prices', label: 'Цены', sign: '' },

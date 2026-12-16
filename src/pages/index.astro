@@ -1,18 +1,7 @@
 ---
-// Временно: главная (3D «Сияние») строится отдельным этапом. Пока ведём на Services.
-// 15.12.2026: полноценный <html><head> — Pinterest ищет метку подтверждения именно в <head> главной.
-import { u } from '../lib/links';
+// 16.12.2026: главная «Котик-часы» — НАБРОСОК, не опубликован (старая переадресация — zapas/2026-12-16_do-glavnoy).
+// Свиток «Семь тайн» (HomeScroll.astro) Ирина отклонила — файлы оставлены.
+// Pinterest p:domain_verify стоит в Base.astro — подтверждение не слетит.
+import HomeCat from '../components/HomeCat.astro';
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="p:domain_verify" content="8285eb8135381241d1e1a49729042806" />
-    <title>Novirinka</title>
-    <meta http-equiv="refresh" content={`0; url=${u('/services/')}`} />
-    <link rel="canonical" href={u('/services/')} />
-    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
-  </head>
-  <body>
-    <a href={u('/services/')}>Novirinka</a>
-  </body>
-</html>
+<HomeCat lang="en" />

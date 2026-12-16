@@ -1,8 +1,5 @@
 ---
-// Временно: главная (3D «Сияние») строится отдельным этапом. Пока ведём на Услуги (как EN index.astro).
-// 11.12: без этого файла логотип на русских страницах вёл на /ru/ — пустую страницу 404.
-import { u } from '../../lib/links';
+// 16.12.2026: главная «Котик-часы» по-русски — НАБРОСОК (старая — zapas/2026-12-16_do-glavnoy/ru).
+import HomeCat from '../../components/HomeCat.astro';
 ---
-<meta http-equiv="refresh" content={`0; url=${u('/ru/services/')}`} />
-<link rel="canonical" href={u('/ru/services/')} />
-<link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+<HomeCat lang="ru" />
