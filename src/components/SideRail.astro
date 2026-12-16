@@ -15,15 +15,21 @@ const { sections, label } = Astro.props;
   .rail { position: fixed; z-index: 55; left: calc(var(--frame) + 22px); top: 50%; transform: translateY(-50%); display: none; }
   @media (min-width: 1280px) { .rail { display: block; } }
   .rail ol { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 6px; }
-  .rail ol::before { content: ''; position: absolute; left: 5px; top: 14px; bottom: 14px; width: 1px; background: var(--line-soft); }
+  .rail ol::before { content: ''; position: absolute; left: 6px; top: 14px; bottom: 14px; width: 1px; background: var(--line-soft); }
   .rail a { display: flex; align-items: center; gap: 14px; padding: 7px 0; text-decoration: none; color: var(--ink-soft); }
-  .rail__dot { position: relative; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--line); background: var(--night-1); transition: background 0.4s var(--ease-out), border-color 0.4s, transform 0.4s var(--ease-out); }
+  .rail__dot { position: relative; flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--line); background: var(--night-1); transition: background 0.4s var(--ease-out), border-color 0.4s, transform 0.4s var(--ease-out); }
   .rail__label {
     font: 600 0.7rem/1 var(--f-text); letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap;
     opacity: 0; transform: translateX(-6px); transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out), color 0.3s;
   }
-  .rail:hover .rail__label, .rail a:focus-visible .rail__label { opacity: 0.85; transform: none; }
-  .rail a.on .rail__label { opacity: 1; transform: none; color: var(--gold-light); }
+  /* 16.12 (совет куратора, «точки не сразу понятны»): подписи на тёмной плашке, чтобы читались поверх текста;
+     точки крупнее; подпись текущего раздела всегда видна только там, где сбоку есть место (иначе налезала на текст) */
+  .rail__label { padding: 5px 9px; border-radius: 6px; background: rgba(6, 11, 29, 0.88); }
+  .rail:hover .rail__label, .rail a:focus-visible .rail__label { opacity: 1; transform: none; }
+  .rail a.on .rail__label { color: var(--gold-light); }
+  /* на ноутбуке подпись нового раздела показывается на 2 с и гаснет — видно, что точки = разделы, и текст не закрыт */
+  .rail a.flash .rail__label { opacity: 1; transform: none; }
+  @media (min-width: 1640px) { .rail a.on .rail__label { opacity: 1; transform: none; } }
   .rail a.on .rail__dot { background: var(--gold-light); border-color: var(--gold-light); transform: scale(1.15); }
   .rail a:hover .rail__dot { border-color: var(--gold-light); }
 </style>
@@ -32,9 +38,15 @@ const { sections, label } = Astro.props;
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
   if (links.length) {
     const map = new Map(links.map((a) => [a.dataset.id!, a]));
+    let t = 0;
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); }
+        if (!e.isIntersecting) return;
+        const a = map.get(e.target.id);
+        if (!a || a.classList.contains('on')) return;
+        links.forEach((l) => l.classList.remove('on', 'flash'));
+        a.classList.add('on', 'flash');
+        clearTimeout(t); t = window.setTimeout(() => a.classList.remove('flash'), 2000);
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     map.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });

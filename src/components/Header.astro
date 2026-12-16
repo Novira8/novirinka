@@ -84,8 +84,9 @@ const t = UI[lang];
   @media (max-width: 640px) { .hdr::before { border-radius: 12px 12px 0 0; } }
 
   /* Лого-кнопки. Всё в em: размер задаёт font-size (1em = 1/10 ширины лого) */
-  .hdr-logo { display: flex; flex-direction: column; align-items: center; width: 10em; font-size: 20px; transition: font-size 0.4s var(--ease-out); }
-  :global(.scrolled) .hdr-logo { font-size: 14.4px; }
+  /* 16.12 (совет куратора): лого-кнопки крупнее — «Меню» и «Узнать цену» читаются сразу (было 20 / 14.4) */
+  .hdr-logo { display: flex; flex-direction: column; align-items: center; width: 10em; font-size: 24px; transition: font-size 0.4s var(--ease-out); }
+  :global(.scrolled) .hdr-logo { font-size: 18px; }
   .hdr__menu { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; color: inherit; }
   .hdr__menu svg { display: block; width: 100%; height: auto; overflow: visible; }
   /* синие плотные буквы: тонкий шрифт на золоте плохо читался на телефоне — обводка тем же цветом делает букву толще */
@@ -136,7 +137,7 @@ const t = UI[lang];
   .menu__nav li { overflow: hidden; }
   .menu__nav a {
     display: inline-block; padding: 0.06em 0; text-decoration: none; color: var(--ink);
-    font: 400 clamp(2.2rem, min(6.4vw, 9.5vh), 5.4rem)/1.08 var(--f-head); letter-spacing: 0.03em;
+    font: 400 clamp(1.9rem, min(5.6vw, 7.4vh), 4.6rem)/1.08 var(--f-head); letter-spacing: 0.03em; /* 16.12: 5 пунктов вместо 3 — чуть мельче, чтобы влезли на ноутбуке */
     transform: translateY(105%); transition: transform 0.8s var(--ease-out), color 0.3s;
     transition-delay: calc(0.12s + var(--k) * 0.06s), 0s;
   }
@@ -165,8 +166,8 @@ const t = UI[lang];
   @media (max-width: 640px) {
     .hdr { left: calc(var(--frame) + 10px); right: calc(var(--frame) + 10px); top: calc(var(--frame) + 8px); }
     .hdr::before { top: -8px; left: -10px; right: -10px; }
-    .hdr-logo { font-size: 17px; }
-    :global(.scrolled) .hdr-logo { font-size: 12.5px; }
+    .hdr-logo { font-size: 20px; }
+    :global(.scrolled) .hdr-logo { font-size: 15.5px; }
     .hdr-lang { font-size: 0.72em; }
   }
   @media (prefers-reduced-motion: reduce) {

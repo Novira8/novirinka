@@ -80,7 +80,7 @@ const jsonld = [
         {c.why.items.map((t) => (
           <li>
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 1.5l1.9 7.1 7.1 1.9-7.1 1.9L12 19.5l-1.9-7.1L3 10.5l7.1-1.9z" /><circle cx="12" cy="10.5" r="1.2" /></svg>
-            <p>{t}</p>
+            <div><p class="why__t">{t.t}</p><p class="why__d">{t.d}</p></div>
           </li>
         ))}
       </ul>
@@ -97,8 +97,14 @@ const jsonld = [
       <a class="btn" href={quote}>{c.prices.cta}</a>
     </div>
     <div class="prices__menu">
-      {c.prices.groups.map((g) => (
-        <div class="prices__group">
+      {/* 16.12 (совет куратора): вкладки по категориям. Без JS видны все группы (и для Google/ИИ весь прайс остаётся в странице). */}
+      <div class="prices__tabs" role="tablist" aria-label={c.prices.h2} hidden>
+        {c.prices.groups.map((g, k) => (
+          <button type="button" role="tab" id={`pt-${k}`} aria-controls={`pg-${k}`} aria-selected={k === 0 ? 'true' : 'false'} tabindex={k === 0 ? 0 : -1}>{g.name}</button>
+        ))}
+      </div>
+      {c.prices.groups.map((g, k) => (
+        <div class="prices__group" id={`pg-${k}`} aria-labelledby={`pt-${k}`}>
           <h3>{g.name}</h3>
           <ul>
             {g.rows.map((r) => (
@@ -182,7 +188,10 @@ const jsonld = [
   .why__list li { display: grid; grid-template-columns: 26px 1fr; gap: 14px; align-items: start; }
   .why__list svg { width: 24px; height: 24px; margin-top: 2px; fill: var(--gold-light); }
   .why__list svg circle { fill: var(--night-1); }
-  .why__list p { font-size: 1.02rem; color: var(--ink); }
+  /* 16.12 (совет куратора): крупный заголовок пункта + мелкое пояснение ниже */
+  .why__list svg { margin-top: 0.55em; }
+  .why__t { font-family: var(--f-head); font-size: clamp(1.45rem, 2.2vw, 1.85rem); line-height: 1.15; color: var(--gold-light); margin: 0 0 8px; text-wrap: balance; }
+  .why__d { font-size: 0.95rem; line-height: 1.55; color: var(--ink-soft); margin: 0; text-wrap: pretty; }
 
   /* 4 */
   .prices { padding-block: clamp(64px, 10vw, 120px); display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
@@ -190,6 +199,17 @@ const jsonld = [
   .prices__side .sec-h { margin-bottom: 0; }
   .prices__side .note { max-width: 32ch; }
   .prices__group + .prices__group { margin-top: 40px; }
+  /* вкладки цен (16.12): простые кнопки, без бликов; активная — золотая рамка и текст */
+  .prices__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+  .prices__tabs[hidden] { display: none; }
+  .prices__tabs button { padding: 9px 16px; border: 1px solid var(--line-soft); border-radius: 999px; background: rgba(6, 11, 29, 0.45);
+    color: var(--ink-soft); font: 500 0.92rem/1.2 var(--f-text); cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+  .prices__tabs button:hover { color: var(--ink); border-color: var(--line); }
+  .prices__tabs button[aria-selected='true'] { color: var(--gold-light); border-color: var(--gold); background: rgba(201, 166, 90, 0.1); }
+  .prices__tabs button:focus-visible { outline: 1.5px solid var(--gold-light); outline-offset: 3px; }
+  @media (max-width: 640px) { .prices__tabs { gap: 6px; } .prices__tabs button { padding: 7px 12px; font-size: 0.84rem; } }
+  .tabs-on .prices__group + .prices__group { margin-top: 0; }
+  .tabs-on .prices__group > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .prices__group h3 { font-size: 1.05rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
   :lang(ru) .prices__group h3 { letter-spacing: 0.06em; }
   .prices__group ul { list-style: none; margin: 0; padding: 0; }
@@ -269,6 +289,25 @@ const jsonld = [
 </style>
 
 <script>
+  // вкладки цен (16.12): включаются только с JS; стрелки ←/→ переключают, как у обычных вкладок
+  const tabBar = document.querySelector<HTMLElement>('.prices__tabs');
+  if (tabBar) {
+    const tabs = [...tabBar.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')!)!);
+    const show = (i: number, focus = false) => {
+      tabs.forEach((t, k) => { const on = k === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; panels[k].hidden = !on; });
+      if (focus) tabs[i].focus();
+    };
+    panels.forEach((p) => p.setAttribute('role', 'tabpanel'));
+    tabBar.hidden = false; tabBar.parentElement!.classList.add('tabs-on'); show(0);
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => show(k));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show((k + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length, true); }
+      });
+    });
+  }
+
   // блик по строкам цен при появлении: по очереди сверху вниз, один раз
   const rows = [...document.querySelectorAll<HTMLLIElement>('.prices__group li')];
   if (rows.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

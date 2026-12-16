@@ -42,12 +42,12 @@ export const services = {
   why: {
     h2: 'Why Novirinka',
     items: [
-      'Ready in 1 to 7 days.',
-      'You know the price before we start. No surprises at the end.',
-      "Your site can speak your customers' language, whichever language they speak.",
-      "Your visitors' data stays private: the site doesn't pass it to Google or other companies. European privacy law asks for this.",
-      'Written so Google and AI assistants like ChatGPT, Gemini and Perplexity can read it: clear facts, questions and answers.',
-      'Every tool is tested first on a real business: the Novirinka shop on Etsy.',
+      { t: '1–7 days', d: 'From a one-page card in 1–2 days to a multi-page website.' },
+      { t: 'Fixed price', d: 'You know the price before we start. No surprises at the end.' },
+      { t: 'Multilingual', d: "Your site can speak your customers' language, whichever language they speak." },
+      { t: 'Your data stays yours', d: "The site doesn't pass your visitors' data to Google or other companies. European privacy law asks for this." },
+      { t: 'Clear to Google and AI', d: 'Written so Google and AI assistants like ChatGPT, Gemini and Perplexity can read it: clear facts, questions and answers.' },
+      { t: 'Tested for real', d: 'Every tool is tested first on a real business: the Novirinka shop on Etsy.' },
     ],
   },
   prices: {

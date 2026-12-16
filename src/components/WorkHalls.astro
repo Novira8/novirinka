@@ -6,7 +6,10 @@ import { u, type Lang } from '../lib/links';
 import { work, type Hall } from '../content/work';
 
 interface Props { lang: Lang; halls?: Hall[]; showAll?: boolean }
-const { lang, halls = work.halls, showAll = true } = Astro.props;
+const { lang, halls: given = work.halls, showAll = true } = Astro.props;
+// 16.12 (совет куратора): залы по направлениям — сайты первыми, потом графика, потом видео и открытки
+const ORDER = ['sites', 'graphic', 'video'];
+const halls = [...given].sort((a, b) => ORDER.indexOf(a.dir) - ORDER.indexOf(b.dir));
 const L = (t: { en: string; ru: string }) => t[lang];
 const prices = u(lang === 'ru' ? '/ru/services/' : '/services/') + '#prices';
 const all = u(lang === 'ru' ? '/ru/work/' : '/work/');
@@ -14,7 +17,7 @@ const src = (f: string, ext: string) => u(`/work/${f}.${ext}`);
 
 // одна высота рам во ВСЕХ залах. --k = высота работы внутри рамы: не больше 386 px и такая,
 // чтобы самый «широкий» зал ещё помещался в строку. Короткие залы не растягиваются: рамы расходятся промежутками.
-const RIM = 14, GAP = 22, STACK_GAP = 16;
+const RIM = 8, GAP = 22, STACK_GAP = 16;
 const form = (i: Hall['items'][number]) => (i.stack ? (i.w / i.h) / 2 : i.crop ?? i.w / i.h); // колонка из двух = половина формы
 const fitOf = (h: Hall) => {
   const S = h.items.reduce((s, i) => s + form(i), 0);
@@ -27,9 +30,13 @@ const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undef
 ---
 <section class="wk wrap" id="work" aria-labelledby="work-h" style={kStyle}>
   <h2 id="work-h" class="sec-h">{L(work.h2)}</h2>
+  {/* кнопки направлений: включаются скриптом; без JS видны все залы */}
+  <div class="wk__dirs" role="group" aria-label={L(work.dirsLabel)} hidden>
+    {work.dirs.map((d, k) => <button type="button" data-dir={d.id} aria-pressed={k === 0 ? 'true' : 'false'}>{d[lang]}</button>)}
+  </div>
 
   {halls.map((h) => (
-    <div class="hall" id={`hall-${h.id}`} style={hallStyle(h)}>
+    <div class={`hall${!h.fill && h.items.length < 3 ? ' hall--few' : ''}`} id={`hall-${h.id}`} data-dir={h.dir} style={hallStyle(h)}>
       <header class="hall__head">
         <h3 class="hall__t">{L(h.title)}</h3>
         <p class="hall__s">{L(h.story)}</p>
@@ -79,6 +86,18 @@ const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undef
   .wk { padding-block: clamp(64px, 10vw, 120px); }
   .sec-h { font-size: clamp(1.9rem, 3.6vw, 2.9rem); color: var(--gold-light); margin-bottom: clamp(28px, 4vw, 48px); }
   .hall + .hall { margin-top: clamp(56px, 8vw, 96px); }
+  /* кнопки направлений (16.12) — как вкладки цен: простые, без бликов */
+  .wk__dirs { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 clamp(32px, 4vw, 44px); }
+  .wk__dirs[hidden] { display: none; }
+  .wk__dirs button { padding: 9px 16px; border: 1px solid var(--line-soft); border-radius: 999px; background: rgba(6, 11, 29, 0.45);
+    color: var(--ink-soft); font: 500 0.92rem/1.2 var(--f-text); cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+  .wk__dirs button:hover { color: var(--ink); border-color: var(--line); }
+  .wk__dirs button[aria-pressed='true'] { color: var(--gold-light); border-color: var(--gold); background: rgba(201, 166, 90, 0.1); }
+  .wk__dirs button:focus-visible { outline: 1.5px solid var(--gold-light); outline-offset: 3px; }
+  @media (max-width: 640px) { .wk__dirs { gap: 6px; } .wk__dirs button { padding: 7px 12px; font-size: 0.84rem; } }
+  .hall.first { margin-top: 0; }
+  /* зал из 1–2 работ не растягиваем на всю ширину — иначе между ними пустота (16.12) */
+  .hall--few .hall__row { justify-content: flex-start; gap: clamp(28px, 4vw, 56px); }
   .hall__head { display: grid; gap: 8px; margin-bottom: 26px; max-width: 62ch; }
   .hall__t { font: 400 clamp(1.45rem, 2.6vw, 2rem)/1.15 var(--f-head); color: var(--gold-light); }
   .hall__t::before { content: '✦'; font-size: 0.6em; color: var(--gold); margin-right: 12px; vertical-align: 0.25em; }
@@ -88,20 +107,20 @@ const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undef
      Ряд короче зала — рамы расходятся ровными промежутками на всю ширину (без пустоты справа). */
   .wk { container-type: inline-size; }
   .hall__row { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; gap: 22px; }
-  .art { flex: 0 0 auto; width: calc(var(--r) * var(--k) + 14px); display: flex; flex-direction: column; }
+  .art { flex: 0 0 auto; width: calc(var(--r) * var(--k) + 8px); display: flex; flex-direction: column; }
   /* колонка из двух работ одна над другой: обе целиком, общая высота = высоте соседних рам */
-  .art--stack { width: calc(var(--q) * (var(--k) - 30px) / 2 + 14px); }
+  .art--stack { width: calc(var(--q) * (var(--k) - 30px) / 2 + 8px); }
   .art__stack { display: grid; gap: 16px; }
 
-  .art__frame { display: block; width: 100%; padding: 7px; border: 0; line-height: 0; font-size: 0; cursor: zoom-in; position: relative; border-radius: 3px;
+  .art__frame { display: block; width: 100%; padding: 4px; /* 16.12: было 7 px — рама тоньше */ border: 0; line-height: 0; font-size: 0; cursor: zoom-in; position: relative; border-radius: 3px;
     background: linear-gradient(145deg, #a8853d, #f3dc9a 30%, #d9dde6 50%, #f3dc9a 70%, #a8853d);
     box-shadow: 0 10px 30px rgba(3, 6, 18, 0.55);
     transition: transform 0.6s var(--ease-out), box-shadow 0.6s var(--ease-out); }
   /* внутренняя тёмная «паспарту»-линия между золотом и работой */
-  .art__frame::before { content: ''; position: absolute; inset: 3px; border-radius: 2px; background: var(--night-1); z-index: 0; }
+  .art__frame::before { content: ''; position: absolute; inset: 2px; border-radius: 2px; background: var(--night-1); z-index: 0; }
   .art__m { position: relative; z-index: 1; display: block; width: 100%; height: auto; aspect-ratio: var(--r); object-fit: cover; object-position: var(--pos); background: #050a1a; }
   @media (hover: hover) {
-    .art__frame:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(3, 6, 18, 0.6), 0 0 26px rgba(243, 220, 154, 0.35); }
+    .art__frame:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(3, 6, 18, 0.6); } /* 16.12: без золотого свечения */
   }
   .art__frame:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 4px; }
 
@@ -120,8 +139,8 @@ const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undef
     /* рама точно по форме работы, высота 300 px; широкие работы не шире 82% экрана */
     .wk, .hall { --k: 300px !important; }
     .hall__row { justify-content: flex-start; gap: 16px; }
-    .art { width: min(calc(var(--r) * var(--k) + 14px), 82vw); scroll-snap-align: start; }
-    .art--stack { width: min(calc(var(--q) * (var(--k) - 30px) / 2 + 14px), 82vw); }
+    .art { width: min(calc(var(--r) * var(--k) + 8px), 82vw); scroll-snap-align: start; }
+    .art--stack { width: min(calc(var(--q) * (var(--k) - 30px) / 2 + 8px), 82vw); }
     .art__m { width: 100%; height: auto; }
   }
 
@@ -141,6 +160,23 @@ const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undef
 </style>
 
 <script>
+  // направления (16.12): «Все» — все залы; иначе только залы этого направления
+  const dirBar = document.querySelector<HTMLElement>('.wk__dirs');
+  if (dirBar) {
+    const btns = [...dirBar.querySelectorAll<HTMLButtonElement>('button')];
+    const halls = [...document.querySelectorAll<HTMLElement>('.wk .hall')];
+    const pick = (dir: string) => {
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dir === dir)));
+      let first = true;
+      halls.forEach((h) => {
+        const on = dir === 'all' || h.dataset.dir === dir;
+        h.hidden = !on; h.classList.toggle('first', on && first); if (on) first = false;
+      });
+    };
+    btns.forEach((b) => b.addEventListener('click', () => pick(b.dataset.dir!)));
+    dirBar.hidden = false; pick('all');
+  }
+
   const root = document.documentElement;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('motion-off');
   const vids = [...document.querySelectorAll<HTMLVideoElement>('.wk video.art__m')];

@@ -20,7 +20,10 @@ export const NAV = {
     { href: '/shop/', label: 'Shop', sign: 'lotus' },
     { href: '/services/', label: 'Services', sign: 'siyanie' },
     // 15.12.2026 (👑 Ирина): «Галерея» ведёт в залы работ на странице Services. Отдельная страница — после ответа куратора.
+    // 16.12.2026 (👑 Ирина, совет куратора): в меню все главные разделы — цены и расчёт цены.
+    { href: '/services/#prices', label: 'Prices', sign: '' },
     { href: '/services/#work', label: 'Gallery', sign: '' },
+    { href: '/quote/', label: 'Get a quote', sign: '' },
     // Work пока скрыт.
     // { href: '/work/', label: 'Work', sign: '' },
     // About и Reviews пока скрыты.
@@ -30,7 +33,9 @@ export const NAV = {
   ru: [
     { href: '/ru/shop/', label: 'Магазин', sign: 'lotus' },
     { href: '/ru/services/', label: 'Услуги', sign: 'siyanie' },
+    { href: '/ru/services/#prices', label: 'Цены', sign: '' },
     { href: '/ru/services/#work', label: 'Галерея', sign: '' },
+    { href: '/ru/quote/', label: 'Узнать цену', sign: '' },
     // { href: '/ru/work/', label: 'Работы', sign: '' },
     // { href: '/ru/about/', label: 'Обо мне', sign: 'kartush' },
     // { href: '/ru/reviews/', label: 'Отзывы', sign: 'ankh-heart' },
