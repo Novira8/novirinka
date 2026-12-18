@@ -10,8 +10,8 @@ const { lang, halls: given = work.halls, showAll = true } = Astro.props;
 // 16.12 (совет куратора): залы по направлениям — сайты первыми, потом графика, потом видео и открытки
 const ORDER = ['sites', 'graphic', 'video'];
 const halls = [...given].sort((a, b) => ORDER.indexOf(a.dir) - ORDER.indexOf(b.dir));
-// 18.12: + итальянский (it в work.ts)
-const L = (t: { en: string; ru: string; it: string }) => t[lang];
+// 18.12: + итальянский (it в work.ts); 19.12: + украинский (uk)
+const L = (t: { en: string; ru: string; it: string; uk: string }) => t[lang];
 const prices = u(pathFor(lang, '/services/')) + '#prices';
 const all = u(pathFor(lang, '/work/'));
 const src = (f: string, ext: string) => u(`/work/${f}.${ext}`);
@@ -126,7 +126,7 @@ const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undef
   .art__frame:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 4px; }
 
   .art__tag { margin-top: 14px; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-  :lang(ru) .art__tag { letter-spacing: 0.06em; }
+  :lang(ru) .art__tag, :lang(uk) .art__tag { letter-spacing: 0.06em; }
   .art__cap { margin-top: 4px; font-size: 0.93rem; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
 
   .hall__price { display: inline-block; margin-top: 22px; color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(243, 220, 154, 0.4); text-underline-offset: 4px; }

@@ -13,7 +13,7 @@ const { lang, c } = Astro.props;
 const quote = u(pathFor(lang, '/quote/'));
 const href = (h: string) => (h === 'shop' ? EXT.etsy : h);
 const src = (f: string, ext: string) => u(`/work/${f}.${ext}`);
-const copyL = { ru: { copy: 'Скопировать код', done: 'Скопировано' }, en: { copy: 'Copy code', done: 'Copied' }, it: { copy: 'Copia il codice', done: 'Copiato' } }[lang];
+const copyL = { ru: { copy: 'Скопировать код', done: 'Скопировано' }, en: { copy: 'Copy code', done: 'Copied' }, it: { copy: 'Copia il codice', done: 'Copiato' }, uk: { copy: 'Скопіювати код', done: 'Скопійовано' } }[lang];
 
 // GEO: магазин и список коллекций (без цен — они на Etsy) + вопросы
 const jsonld = [
@@ -192,13 +192,13 @@ const jsonld = [
   .item__t::before { content: '✦'; font-size: 0.6em; color: var(--gold); margin-right: 12px; vertical-align: 0.25em; }
   .item__p { color: var(--ink); text-wrap: pretty; }
   .item__langs { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
-  :lang(ru) .item__langs { letter-spacing: 0.05em; }
+  :lang(ru) .item__langs, :lang(uk) .item__langs { letter-spacing: 0.05em; }
   .item__act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 6px; }
   .item__more { color: var(--ink-soft); font-size: 0.95rem; }
   .item__more a { color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(243, 220, 154, 0.4); text-underline-offset: 4px; display: inline-block; padding-block: 8px; }
   .item__more a:hover { color: #fff6dc; text-decoration-color: currentColor; }
   .item__season { display: inline-block; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--silver); padding: 5px 12px; border: 1px solid var(--line-soft); border-radius: 999px; }
-  :lang(ru) .item__season { letter-spacing: 0.04em; }
+  :lang(ru) .item__season, :lang(uk) .item__season { letter-spacing: 0.04em; }
   /* сезонный товар спит до октября: рама чуть приглушена */
   .item--season .frame { filter: saturate(0.75) brightness(0.9); }
 

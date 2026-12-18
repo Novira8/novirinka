@@ -13,7 +13,8 @@ const NB = ' ';
 // 18.12: итальянский — как русский, «75 €» после числа
 const eur = (n: number) => (lang === 'en' ? `€${n}` : `${n}${NB}€`);
 const plus = (n: number) => `+${eur(n)}`;
-const from = (n: number) => ({ en: `from €${n}`, ru: `от${NB}${n}${NB}€`, it: `da${NB}${n}${NB}€` })[lang];
+const from = (n: number) => ({ en: `from €${n}`, ru: `от${NB}${n}${NB}€`, it: `da${NB}${n}${NB}€`, uk: `від${NB}${n}${NB}€` })[lang];
+const cyr = lang === 'ru' || lang === 'uk'; // 19.12: украинский оформлен как русский: «25 %», «15 с»
 const f = c.fields;
 const r = c.request;
 const privacy = u(pathFor(lang, '/privacy/'));
@@ -75,8 +76,8 @@ const svcPrice: Record<string, string> = {
           <Stepper f="site.langs" label={f.langs.label} hint={f.langs.hint(plus(T.site.lang))} value={0} min={0} limit={T.site.maxLangs} minus={f.minus} plus={f.plus} />
           <Stepper f="site.pics" label={f.pics.label} hint={f.pics.hint(plus(T.site.pics))} value={0} min={0} limit={T.site.maxPics} step={T.site.picsStep} minus={f.minus} plus={f.plus} />
           <label class="ck"><input type="checkbox" data-f="site.bot" /><span>{f.bot.label}</span><b>{plus(T.site.bot)}</b></label>
-          <label class="ck"><input type="checkbox" data-f="site.urgent" /><span>{f.urgent.label}</span><b>+25{lang === 'ru' ? `${NB}%` : '%'}</b></label>
-          <label class="ck"><input type="checkbox" data-f="site.care" /><span>{f.care.label}<small>{f.care.hint}</small></span><b>{eur(T.site.care)}/{({ en: 'mo', ru: 'мес', it: 'mese' })[lang]}</b></label>
+          <label class="ck"><input type="checkbox" data-f="site.urgent" /><span>{f.urgent.label}</span><b>+25{cyr ? `${NB}%` : '%'}</b></label>
+          <label class="ck"><input type="checkbox" data-f="site.care" /><span>{f.care.label}<small>{f.care.hint}</small></span><b>{eur(T.site.care)}/{({ en: 'mo', ru: 'мес', it: 'mese', uk: 'міс' })[lang]}</b></label>
         </fieldset>
 
         {(['calc', 'dash', 'bot'] as const).map((id) => (
@@ -101,7 +102,7 @@ const svcPrice: Record<string, string> = {
           <p class="pn__sub">{f.seconds.label}</p>
           <div class="seg" role="radiogroup" aria-label={f.seconds.label}>
             {[15, 30, 45, 60].map((s) => (
-              <label><input type="radio" name="video-sec" value={s} checked={s === 15} /><span>{s}{NB}{lang === 'ru' ? 'с' : 's'}<small>{s === 15 ? eur(T.video.base) : plus((s / 15 - 1) * T.video.per15)}</small></span></label>
+              <label><input type="radio" name="video-sec" value={s} checked={s === 15} /><span>{s}{NB}{cyr ? 'с' : 's'}<small>{s === 15 ? eur(T.video.base) : plus((s / 15 - 1) * T.video.per15)}</small></span></label>
             ))}
             <label><input type="radio" name="video-sec" value="75" /><span>{f.seconds.more}</span></label>
           </div>
@@ -230,7 +231,7 @@ const svcPrice: Record<string, string> = {
   .q__n { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--gold); font: 600 1rem/1 var(--f-text); color: var(--gold-light); }
   .q__group { margin-top: 24px; }
   .q__group h3 { font: 400 0.9rem/1.3 var(--f-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
-  :lang(ru) .q__group h3 { letter-spacing: 0.05em; }
+  :lang(ru) .q__group h3, :lang(uk) .q__group h3 { letter-spacing: 0.05em; }
   .q__chips { display: flex; flex-wrap: wrap; gap: 10px; }
 
   /* кнопка-выбор услуги */
@@ -255,7 +256,7 @@ const svcPrice: Record<string, string> = {
   .pn__about { color: var(--ink-soft); padding-bottom: 12px; }
   .pn__tr { padding: 14px 0; border-top: 1px solid var(--line-soft); color: var(--gold-light); }
   .pn__sub { margin: 8px 0 10px; font-size: 0.86rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
-  :lang(ru) .pn__sub { letter-spacing: 0.04em; }
+  :lang(ru) .pn__sub, :lang(uk) .pn__sub { letter-spacing: 0.04em; }
 
   /* виды сайта — карточки-радио */
   .types { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -328,7 +329,7 @@ const svcPrice: Record<string, string> = {
   .fm[hidden], .fm__done[hidden] { display: none; }
   .fm__calc { padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(6, 11, 29, 0.5); }
   .fm__calc-h { font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
-  :lang(ru) .fm__calc-h { letter-spacing: 0.04em; }
+  :lang(ru) .fm__calc-h, :lang(uk) .fm__calc-h { letter-spacing: 0.04em; }
   .fm__calc :global(ul) { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 0.94rem; }
   .fm__calc :global(li) { display: flex; justify-content: space-between; gap: 12px; }
   .fm__calc :global(li b) { font-weight: 600; color: var(--gold-light); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -397,13 +398,15 @@ const svcPrice: Record<string, string> = {
   import { quote as EN } from '../content/quote.en';
   import { quote as RU } from '../content/quote.ru';
   import { quote as IT } from '../content/quote.it';
+  import { quote as UK } from '../content/quote.uk';
 
   // 18.12: + итальянский. Формат как у русского: «1.500 €», дата «11/12/2026»
+  // 19.12: + украинский — как русский: «1 500 €», дата «11.12.2026»
   const hl = document.documentElement.lang;
-  const lang: 'en' | 'ru' | 'it' = hl === 'ru' || hl === 'it' ? hl : 'en';
-  const c = { en: EN, ru: RU, it: IT }[lang];
+  const lang: 'en' | 'ru' | 'it' | 'uk' = hl === 'ru' || hl === 'it' || hl === 'uk' ? hl : 'en';
+  const c = { en: EN, ru: RU, it: IT, uk: UK }[lang];
   const NB = ' ';
-  const loc = { en: 'en-US', ru: 'ru-RU', it: 'it-IT' }[lang];
+  const loc = { en: 'en-US', ru: 'ru-RU', it: 'it-IT', uk: 'uk-UA' }[lang];
   const eur = (n: number) => (lang === 'en' ? `€${n.toLocaleString(loc)}` : `${n.toLocaleString(loc)}${NB}€`);
   const usd = (n: number) => (lang === 'en' ? `≈${NB}$${n.toLocaleString(loc)}` : `≈${NB}${n.toLocaleString(loc)}${NB}$`);
   const [y, m, d] = USD.date.split('-').map(Number);

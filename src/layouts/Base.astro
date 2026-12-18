@@ -37,7 +37,7 @@ const fontCss = `
     {LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(u(pathFor(l, path)), Astro.site).href} />)}
     <link rel="alternate" hreflang="x-default" href={new URL(u(enHref), Astro.site).href} />
     <link rel="preload" href={u('/fonts/Manrope-wght.woff2')} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={u(lang === 'ru' ? '/fonts/Forum-Regular.woff2' : '/fonts/Cinzel.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={u(lang === 'ru' || lang === 'uk' ? '/fonts/Forum-Regular.woff2' : '/fonts/Cinzel.woff2')} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
     {/* 15.12.2026: подтверждение сайта в Pinterest (открытый код, не ключ). Не удалять — иначе подтверждение слетит. */}
     <meta name="p:domain_verify" content="8285eb8135381241d1e1a49729042806" />
