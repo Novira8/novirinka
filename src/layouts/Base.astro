@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import SideRail from '../components/SideRail.astro';
 import WaterStrip from '../components/WaterStrip.astro';
 import CursorGlow from '../components/CursorGlow.astro';
-import { u, type Lang } from '../lib/links';
+import { u, LANGS, pathFor, CHROME, type Lang } from '../lib/links';
 
 interface Props {
   lang: Lang;
@@ -17,8 +17,8 @@ interface Props {
 }
 const { lang, title, description, path, jsonld = [], sections = [] } = Astro.props;
 const enHref = path;
-const ruHref = '/ru' + path;
-const canonical = new URL(u(lang === 'ru' ? ruHref : enHref), Astro.site).href;
+const canonical = new URL(u(pathFor(lang, path)), Astro.site).href;
+const c = CHROME[lang];
 const fontCss = `
 @font-face{font-family:'Cinzel';src:url('${u('/fonts/Cinzel.woff2')}') format('woff2');font-weight:400 900;font-display:swap}
 @font-face{font-family:'Forum';src:url('${u('/fonts/Forum-Regular.woff2')}') format('woff2');font-display:swap}
@@ -34,8 +34,7 @@ const fontCss = `
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0a1433" />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="en" href={new URL(u(enHref), Astro.site).href} />
-    <link rel="alternate" hreflang="ru" href={new URL(u(ruHref), Astro.site).href} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(u(pathFor(l, path)), Astro.site).href} />)}
     <link rel="alternate" hreflang="x-default" href={new URL(u(enHref), Astro.site).href} />
     <link rel="preload" href={u('/fonts/Manrope-wght.woff2')} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={u(lang === 'ru' ? '/fonts/Forum-Regular.woff2' : '/fonts/Cinzel.woff2')} as="font" type="font/woff2" crossorigin />
@@ -47,7 +46,7 @@ const fontCss = `
     {/* 15.12.2026 Rich Pins (Pinterest): тип article + имя сайта — тогда пин сам подтягивает заголовок, описание и «Novirinka». */}
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Novirinka" />
-    <meta property="og:locale" content={lang === 'ru' ? 'ru_RU' : 'en_US'} />
+    <meta property="og:locale" content={c.locale} />
     <meta property="og:url" content={canonical} />
     <style is:inline set:html={fontCss}></style>
     <script is:inline>try{if(localStorage.getItem('nv-motion')==='off')document.documentElement.classList.add('motion-off')}catch(e){}</script>
@@ -66,13 +65,13 @@ const fontCss = `
     <CursorGlow />
     <div class="frame" aria-hidden="true"></div>
     <WaterStrip />
-    {sections.length > 0 && <SideRail sections={sections} label={lang === 'ru' ? 'Разделы страницы' : 'On this page'} />}
-    <Header lang={lang} enHref={enHref} ruHref={ruHref} current={lang === 'ru' ? ruHref : enHref} />
+    {sections.length > 0 && <SideRail sections={sections} label={c.onPage} />}
+    <Header lang={lang} path={path} current={pathFor(lang, path)} />
     <main id="main">
       <slot />
     </main>
-    <Footer lang={lang} enHref={enHref} ruHref={ruHref} />
-    <p class="mailtoast" role="status" aria-live="polite" hidden data-msg={lang === 'ru' ? 'Адрес скопирован: magic@novirinka.com. Можно вставить его в свою почту.' : 'Address copied: magic@novirinka.com. You can paste it into your email.'}></p>
+    <Footer lang={lang} path={path} />
+    <p class="mailtoast" role="status" aria-live="polite" hidden data-msg={c.toast}></p>
     <style is:global>
       .mailtoast { position: fixed; z-index: 90; left: 50%; bottom: calc(var(--frame, 12px) + 28px); transform: translateX(-50%); max-width: min(92vw, 520px);
         margin: 0; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--gold); background: rgba(6, 11, 29, 0.96); color: var(--ink);

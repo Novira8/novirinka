@@ -5,15 +5,15 @@ import Base from '../layouts/Base.astro';
 import Sunset from './Sunset.astro';
 import HeroWater from './HeroWater.astro';
 import GoldWave from './GoldWave.astro';
-import { u, EXT, type Lang } from '../lib/links';
+import { u, EXT, pathFor, type Lang } from '../lib/links';
 import type { shop as EN } from '../content/shop.en';
 
 interface Props { lang: Lang; c: typeof EN }
 const { lang, c } = Astro.props;
-const quote = u(lang === 'ru' ? '/ru/quote/' : '/quote/');
+const quote = u(pathFor(lang, '/quote/'));
 const href = (h: string) => (h === 'shop' ? EXT.etsy : h);
 const src = (f: string, ext: string) => u(`/work/${f}.${ext}`);
-const copyL = lang === 'ru' ? { copy: 'Скопировать код', done: 'Скопировано' } : { copy: 'Copy code', done: 'Copied' };
+const copyL = { ru: { copy: 'Скопировать код', done: 'Скопировано' }, en: { copy: 'Copy code', done: 'Copied' }, it: { copy: 'Copia il codice', done: 'Copiato' } }[lang];
 
 // GEO: магазин и список коллекций (без цен — они на Etsy) + вопросы
 const jsonld = [

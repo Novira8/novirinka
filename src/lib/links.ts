@@ -2,7 +2,11 @@
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const u = (path: string) => `${BASE}${path.startsWith('/') ? path : '/' + path}`;
 
-export type Lang = 'en' | 'ru';
+export type Lang = 'en' | 'ru' | 'it'; // 18.12.2026: + итальянский (👑 Ирина: на «tu»)
+
+// Адрес страницы на нужном языке: '/services/' → '/it/services/'
+export const LANGS = ['en', 'it', 'ru'] as const;
+export const pathFor = (l: Lang, path: string) => (l === 'en' ? path : `/${l}${path}`);
 
 // Внешние адреса — только наши.
 export const EXT = {
@@ -43,9 +47,31 @@ export const NAV = {
     // { href: '/ru/about/', label: 'Обо мне', sign: 'kartush' },
     // { href: '/ru/reviews/', label: 'Отзывы', sign: 'ankh-heart' },
   ],
+  it: [
+    { href: '/it/', label: 'Home', sign: '' },
+    { href: '/it/shop/', label: 'Negozio', sign: 'lotus' },
+    { href: '/it/services/', label: 'Servizi', sign: 'siyanie' },
+    { href: '/it/services/#prices', label: 'Prezzi', sign: '' },
+    { href: '/it/services/#work', label: 'Galleria', sign: '' },
+    { href: '/it/quote/', label: 'Preventivo', sign: '' },
+  ],
 } as const;
 
 export const UI = {
   en: { quote: 'Get a quote', quoteHref: '/quote/', menu: 'Menu', close: 'Close menu', home: 'Novirinka — home', privacy: 'Privacy Policy', motionOff: 'Pause motion', motionOn: 'Play motion', write: 'Write to me', askBot: 'Or ask the bot', made: 'Digital greeting cards and gift certificates, created with AI tools. Websites, bots and visuals for small business.' },
   ru: { quote: 'Узнать цену', quoteHref: '/ru/quote/', menu: 'Меню', close: 'Закрыть меню', home: 'Novirinka — главная', privacy: 'Политика конфиденциальности', motionOff: 'Остановить движение', motionOn: 'Включить движение', write: 'Написать мне', askBot: 'Или спросите бота', made: 'Цифровые открытки и подарочные сертификаты, созданные с помощью ИИ. Сайты, боты и визуал для малого бизнеса.' },
+  // 18.12.2026: «Узнать цену» → «Preventivo» (дословное «Chiedi un preventivo» не влезает в лого)
+  it: { quote: 'Preventivo', quoteHref: '/it/quote/', menu: 'Menu', close: 'Chiudi menu', home: 'Novirinka — home', privacy: 'Informativa sulla privacy', motionOff: 'Ferma le animazioni', motionOn: 'Riattiva le animazioni', write: 'Scrivimi', askBot: 'Oppure chiedi al bot', made: "Biglietti d'auguri digitali e buoni regalo, creati con strumenti di IA. Siti web, bot e grafica per piccole attività." },
 } as const;
+
+// Мелкие подписи шапки, подвала и каркаса страницы
+export const CHROME = {
+  en: { siteLang: 'Site language', mainMenu: 'Main menu', onPage: 'On this page', site: 'Site', reply: 'Reply within a day.', seeWork: 'See the work',
+    copyright: 'Novirinka · Iryna Novorodovska', place: 'Abruzzo, Italy', toast: 'Address copied: magic@novirinka.com. You can paste it into your email.', locale: 'en_US' },
+  ru: { siteLang: 'Язык сайта', mainMenu: 'Основное меню', onPage: 'Разделы страницы', site: 'Сайт', reply: 'Ответ в течение дня.', seeWork: 'Смотреть работы',
+    copyright: 'Novirinka · Ирина Новородовская', place: 'Абруццо, Италия', toast: 'Адрес скопирован: magic@novirinka.com. Можно вставить его в свою почту.', locale: 'ru_RU' },
+  it: { siteLang: 'Lingua del sito', mainMenu: 'Menu principale', onPage: 'In questa pagina', site: 'Sito', reply: 'Rispondo entro un giorno.', seeWork: 'Guarda i lavori',
+    copyright: 'Novirinka · Iryna Novorodovska', place: 'Abruzzo, Italia', toast: 'Indirizzo copiato: magic@novirinka.com. Puoi incollarlo nella tua email.', locale: 'it_IT' },
+} as const;
+
+export const LANG_NAME = { en: 'English', it: 'Italiano', ru: 'Русский' } as const;

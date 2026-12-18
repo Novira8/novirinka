@@ -4,13 +4,13 @@ import Sunset from './Sunset.astro';
 import HeroWater from './HeroWater.astro';
 import GoldWave from './GoldWave.astro';
 import WorkHalls from './WorkHalls.astro';
-import { u, EXT, type Lang } from '../lib/links';
+import { u, EXT, pathFor, type Lang } from '../lib/links';
 import type { services as EN } from '../content/services.en';
 
 interface Props { lang: Lang; c: typeof EN }
 const { lang, c } = Astro.props;
-const quote = u(lang === 'ru' ? '/ru/quote/' : '/quote/');
-const work = u(lang === 'ru' ? '/ru/work/' : '/work/');
+const quote = u(pathFor(lang, '/quote/'));
+const work = u(pathFor(lang, '/work/'));
 
 // GEO: разметка schema.org — только настоящие факты и цены со страницы.
 const num = (p: string) => { const m = p.replace(/\s/g, '').match(/(\d+)/); return m ? m[1] : undefined; };

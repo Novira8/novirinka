@@ -2,7 +2,7 @@
 // Витрина «залами»: в каждом зале своя история; работы в тонких золотых рамах,
 // форма работы сохраняется (ничего не обрезаем), видео играют сами без звука, пока видны на экране.
 // ПК: зал = ровный ряд одной высоты. Телефон: ряд листается вбок пальцем.
-import { u, type Lang } from '../lib/links';
+import { u, pathFor, type Lang } from '../lib/links';
 import { work, type Hall } from '../content/work';
 
 interface Props { lang: Lang; halls?: Hall[]; showAll?: boolean }
@@ -10,9 +10,10 @@ const { lang, halls: given = work.halls, showAll = true } = Astro.props;
 // 16.12 (совет куратора): залы по направлениям — сайты первыми, потом графика, потом видео и открытки
 const ORDER = ['sites', 'graphic', 'video'];
 const halls = [...given].sort((a, b) => ORDER.indexOf(a.dir) - ORDER.indexOf(b.dir));
-const L = (t: { en: string; ru: string }) => t[lang];
-const prices = u(lang === 'ru' ? '/ru/services/' : '/services/') + '#prices';
-const all = u(lang === 'ru' ? '/ru/work/' : '/work/');
+// 18.12: + итальянский (it в work.ts)
+const L = (t: { en: string; ru: string; it: string }) => t[lang];
+const prices = u(pathFor(lang, '/services/')) + '#prices';
+const all = u(pathFor(lang, '/work/'));
 const src = (f: string, ext: string) => u(`/work/${f}.${ext}`);
 
 // одна высота рам во ВСЕХ залах. --k = высота работы внутри рамы: не больше 386 px и такая,

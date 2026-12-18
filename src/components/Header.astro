@@ -1,10 +1,11 @@
 ---
 // Шапка: логотип по центру работает как кнопки (солнце — меню, полоса — расчёт цены), ниже выбор языка.
 // Меню открывает ночную панель с огромными словами.
-import { u, NAV, UI, EXT, type Lang } from '../lib/links';
-interface Props { lang: Lang; enHref: string; ruHref: string; current: string }
-const { lang, enHref, ruHref, current } = Astro.props;
+import { u, NAV, UI, EXT, CHROME, LANGS, LANG_NAME, pathFor, type Lang } from '../lib/links';
+interface Props { lang: Lang; path: string; current: string }
+const { lang, path, current } = Astro.props;
 const t = UI[lang];
+const c = CHROME[lang];
 ---
 {/* Солнце → «Меню», полоса между линиями → «Узнать цену», ниже «— EN ✦ RU —».
      При прокрутке шапка уменьшается, язык прячется. */}
@@ -34,16 +35,17 @@ const t = UI[lang];
       <span class="hdr__cta-t">{t.quote}</span>
       <svg class="hdr__heart" viewBox="0 0 13 12" aria-hidden="true"><path d="M6.5 12 L1 6.2 A3.1 3.1 0 0 1 6.5 2 A3.1 3.1 0 0 1 12 6.2 Z" /></svg>
     </a>
-    <nav class="hdr-lang" aria-label={lang === 'ru' ? 'Язык сайта' : 'Site language'}>
-      <a href={u(enHref)} lang="en" hreflang="en" aria-label="English" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
-      <i aria-hidden="true">✦</i>
-      <a href={u(ruHref)} lang="ru" hreflang="ru" aria-label="Русский" aria-current={lang === 'ru' ? 'true' : undefined}>RU</a>
+    <nav class="hdr-lang" aria-label={c.siteLang}>
+      {LANGS.map((l, k) => <>
+        {k > 0 && <i aria-hidden="true">✦</i>}
+        <a href={u(pathFor(l, path))} lang={l} hreflang={l} aria-label={LANG_NAME[l]} aria-current={lang === l ? 'true' : undefined}>{l.toUpperCase()}</a>
+      </>)}
     </nav>
   </div>
 </header>
 
 <div class="menu" id="site-menu" role="dialog" aria-modal="true" aria-label={t.menu} hidden>
-  <nav class="menu__nav" aria-label={lang === 'ru' ? 'Основное меню' : 'Main menu'}>
+  <nav class="menu__nav" aria-label={c.mainMenu}>
     <ol>
       {NAV[lang].map((i, k) => (
         <li style={`--k:${k}`}>
@@ -60,8 +62,7 @@ const t = UI[lang];
   </div>
   <div class="menu__foot">
     <div class="menu__lang">
-      <a href={u(enHref)} lang="en" hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>English</a>
-      <a href={u(ruHref)} lang="ru" hreflang="ru" aria-current={lang === 'ru' ? 'true' : undefined}>Русский</a>
+      {LANGS.map((l) => <a href={u(pathFor(l, path))} lang={l} hreflang={l} aria-current={lang === l ? 'true' : undefined}>{LANG_NAME[l]}</a>)}
     </div>
     <div class="menu__contacts">
       <a href={EXT.telegram} target="_blank" rel="noopener">Telegram</a>
@@ -91,7 +92,7 @@ const t = UI[lang];
   .hdr__menu svg { display: block; width: 100%; height: auto; overflow: visible; }
   /* синие плотные буквы: тонкий шрифт на золоте плохо читался на телефоне — обводка тем же цветом делает букву толще */
   .hdr__menu-label { font-family: var(--f-head); font-size: 54px; fill: #12307e; stroke: #12307e; stroke-width: 2.6px; stroke-linejoin: round; paint-order: stroke; }
-  :lang(en) .hdr__menu-label { font-size: 44px; }
+  :lang(en) .hdr__menu-label, :lang(it) .hdr__menu-label { font-size: 44px; }
   :global(.menu-open) .hdr__menu-label { font-size: 36px; }
   .hdr__menu, .hdr__cta { transition: filter 0.3s var(--ease-out); border-radius: 0.4em; }
   .hdr__menu:hover, .hdr__cta:hover { filter: drop-shadow(0 0 0.5em rgba(243, 220, 154, 0.55)) brightness(1.1); }
@@ -105,7 +106,7 @@ const t = UI[lang];
   .hdr__cta::after { top: 1.48em; }
   .hdr__cta-t { margin-top: -0.32em; padding-left: 0.14em; white-space: nowrap; font: 400 0.89em/1 var(--f-head); letter-spacing: 0.14em; text-transform: uppercase;
     background: linear-gradient(180deg, #fff0c4, #e8b85a 55%, #a97a2e); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  :lang(en) .hdr__cta-t { font-size: 0.79em; letter-spacing: 0.2em; }
+  :lang(en) .hdr__cta-t, :lang(it) .hdr__cta-t { font-size: 0.79em; letter-spacing: 0.2em; }
   .hdr__heart { position: absolute; left: 50%; top: 1.3em; width: 0.42em; transform: translateX(-50%); fill: var(--gold); filter: drop-shadow(0 0 2px rgba(7, 13, 36, 0.9)); }
   :global(.menu-open) .hdr__cta { opacity: 0; pointer-events: none; }
 

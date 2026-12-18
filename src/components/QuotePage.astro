@@ -3,19 +3,20 @@
 // Цены — src/content/tariffs.ts, формула — src/lib/quote-calc.ts (проверка: node tests/quote-calc.test.ts).
 import Base from '../layouts/Base.astro';
 import Stepper from './Stepper.astro';
-import { u, EXT, type Lang } from '../lib/links';
+import { u, EXT, UI, pathFor, type Lang } from '../lib/links';
 import { TARIFFS as T } from '../content/tariffs';
 import type { quote as EN } from '../content/quote.en';
 
 interface Props { lang: Lang; c: typeof EN }
 const { lang, c } = Astro.props;
 const NB = ' ';
-const eur = (n: number) => (lang === 'ru' ? `${n}${NB}€` : `€${n}`);
+// 18.12: итальянский — как русский, «75 €» после числа
+const eur = (n: number) => (lang === 'en' ? `€${n}` : `${n}${NB}€`);
 const plus = (n: number) => `+${eur(n)}`;
-const from = (n: number) => (lang === 'ru' ? `от${NB}${n}${NB}€` : `from €${n}`);
+const from = (n: number) => ({ en: `from €${n}`, ru: `от${NB}${n}${NB}€`, it: `da${NB}${n}${NB}€` })[lang];
 const f = c.fields;
 const r = c.request;
-const privacy = u(lang === 'ru' ? '/ru/privacy/' : '/privacy/');
+const privacy = u(pathFor(lang, '/privacy/'));
 const types = Object.keys(T.site.types) as (keyof typeof T.site.types)[];
 // порядок видов сайта: от простого к большому (как в прайсе)
 const order = ['event', 'card', 'portfolio', 'landing', 'booking', 'shop', 'bnb', 'multi'].filter((t) => types.includes(t as never)) as typeof types;
@@ -75,7 +76,7 @@ const svcPrice: Record<string, string> = {
           <Stepper f="site.pics" label={f.pics.label} hint={f.pics.hint(plus(T.site.pics))} value={0} min={0} limit={T.site.maxPics} step={T.site.picsStep} minus={f.minus} plus={f.plus} />
           <label class="ck"><input type="checkbox" data-f="site.bot" /><span>{f.bot.label}</span><b>{plus(T.site.bot)}</b></label>
           <label class="ck"><input type="checkbox" data-f="site.urgent" /><span>{f.urgent.label}</span><b>+25{lang === 'ru' ? `${NB}%` : '%'}</b></label>
-          <label class="ck"><input type="checkbox" data-f="site.care" /><span>{f.care.label}<small>{f.care.hint}</small></span><b>{eur(T.site.care)}/{lang === 'ru' ? 'мес' : 'mo'}</b></label>
+          <label class="ck"><input type="checkbox" data-f="site.care" /><span>{f.care.label}<small>{f.care.hint}</small></span><b>{eur(T.site.care)}/{({ en: 'mo', ru: 'мес', it: 'mese' })[lang]}</b></label>
         </fieldset>
 
         {(['calc', 'dash', 'bot'] as const).map((id) => (
@@ -198,7 +199,7 @@ const svcPrice: Record<string, string> = {
       <div class="fm__done" tabindex="-1" hidden>
         <p class="fm__done-h"></p>
         <p class="fm__done-p"></p>
-        <p class="fm__done-links" hidden><a href={EXT.telegram} target="_blank" rel="noopener">Telegram @Novirinka</a> · <a href={`mailto:${EXT.email}`}>{EXT.email}</a><br /><a href={EXT.bot} target="_blank" rel="noopener">{lang === 'ru' ? 'Или спросите бота' : 'Or ask the bot'} @NovirinkaBot</a></p>
+        <p class="fm__done-links" hidden><a href={EXT.telegram} target="_blank" rel="noopener">Telegram @Novirinka</a> · <a href={`mailto:${EXT.email}`}>{EXT.email}</a><br /><a href={EXT.bot} target="_blank" rel="noopener">{UI[lang].askBot} @NovirinkaBot</a></p>
         <button type="button" class="btn btn--ghost fm__again">{r.again}</button>
       </div>
     </div>
@@ -207,7 +208,7 @@ const svcPrice: Record<string, string> = {
       <h3>{r.nextH}</h3>
       <ol>{r.next.map((t) => <li>{t}</li>)}</ol>
       <p class="req__direct">{r.direct}</p>
-      <p><a href={EXT.telegram} target="_blank" rel="noopener">Telegram @Novirinka</a><br /><a href={`mailto:${EXT.email}`}>{EXT.email}</a><br /><a href={EXT.bot} target="_blank" rel="noopener">{lang === 'ru' ? 'Или спросите бота' : 'Or ask the bot'} @NovirinkaBot</a></p>
+      <p><a href={EXT.telegram} target="_blank" rel="noopener">Telegram @Novirinka</a><br /><a href={`mailto:${EXT.email}`}>{EXT.email}</a><br /><a href={EXT.bot} target="_blank" rel="noopener">{UI[lang].askBot} @NovirinkaBot</a></p>
     </aside>
   </section>
 
@@ -395,15 +396,20 @@ const svcPrice: Record<string, string> = {
   import { TARIFFS as T, USD } from '../content/tariffs';
   import { quote as EN } from '../content/quote.en';
   import { quote as RU } from '../content/quote.ru';
+  import { quote as IT } from '../content/quote.it';
 
-  const lang = document.documentElement.lang === 'ru' ? 'ru' : 'en';
-  const c = lang === 'ru' ? RU : EN;
+  // 18.12: + итальянский. Формат как у русского: «1.500 €», дата «11/12/2026»
+  const hl = document.documentElement.lang;
+  const lang: 'en' | 'ru' | 'it' = hl === 'ru' || hl === 'it' ? hl : 'en';
+  const c = { en: EN, ru: RU, it: IT }[lang];
   const NB = ' ';
-  const eur = (n: number) => (lang === 'ru' ? `${n.toLocaleString('ru-RU')}${NB}€` : `€${n.toLocaleString('en-US')}`);
-  const usd = (n: number) => (lang === 'ru' ? `≈${NB}${n.toLocaleString('ru-RU')}${NB}$` : `≈${NB}$${n.toLocaleString('en-US')}`);
+  const loc = { en: 'en-US', ru: 'ru-RU', it: 'it-IT' }[lang];
+  const eur = (n: number) => (lang === 'en' ? `€${n.toLocaleString(loc)}` : `${n.toLocaleString(loc)}${NB}€`);
+  const usd = (n: number) => (lang === 'en' ? `≈${NB}$${n.toLocaleString(loc)}` : `≈${NB}${n.toLocaleString(loc)}${NB}$`);
   const [y, m, d] = USD.date.split('-').map(Number);
-  const rateDate = lang === 'ru' ? `${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${y}`
-    : new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const rateDate = lang === 'en' ? new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    : lang === 'it' ? `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`
+    : `${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${y}`;
 
   const $ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<E>(s);
   const $$ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<E>(s)];
@@ -640,7 +646,7 @@ const svcPrice: Record<string, string> = {
     const st = $('.st[data-f="site.pages"]')!;
     st.dataset.min = String(t.pages);
     st.querySelector<HTMLInputElement>('.st__i')!.value = String(t.pages);
-    const ru = lang === 'ru', plus = ru ? `+${T.site.page}${NB}€` : `+€${T.site.page}`;
+    const plus = `+${eur(T.site.page)}`;
     st.querySelector('.st__h')!.textContent = c.fields.pages.hint(t.pages, plus);
     render();
   }));

@@ -7,8 +7,26 @@ import { u, type Lang } from '../lib/links';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+// 18.12.2026: + итальянский (👑 Ирина: на «tu»). Ночью итальянцы здороваются «Buonasera» — «Buonanotte» только на прощание.
+const IT = {
+  title: "Novirinka: siti web, bot Telegram, video e biglietti con l'IA",
+  description: "Siti web per piccole imprese in 1–7 giorni, bot Telegram, video e biglietti d'auguri creati con strumenti di IA. Novirinka, Italia.",
+  h1: 'Novirinka: siti web, bot, video e biglietti',
+  hello: 'Benvenuti',
+  // 18.12 (проверка): «Buon pomeriggio» в жизни почти не говорят — Buongiorno до 14 ч, потом Buonasera
+  greet: ['Buonasera', 'Buongiorno', 'Buonasera', 'Buonasera'],
+  noon: 14,
+  time: 'Da te sono le',
+  time1: "Da te è l'",   // час ночи: «è l'una», не «sono le 1»
+  cat: "Il momento perfetto per dare vita a un'idea.",
+  we: 'Siti, bot e video si occupano con cura di trovare clienti, mentre tu pensi a ciò che conta davvero.',
+  we2: "E per le persone care ci sono sempre regali semplici e pieni d'affetto.",
+  gifts: 'Regali', biz: 'Per la tua attività',
+  shop: '/it/shop/', services: '/it/services/',
+  alt: 'Gatto Maneki-neko con un orologio sul petto',
+};
 const ru = lang === 'ru';
-const t = ru ? {
+const t = lang === 'it' ? IT : ru ? {
   title: 'Novirinka: сайты, Telegram-боты, видео и открытки с ИИ',
   description: 'Сайты для малого бизнеса за 1–7 дней, Telegram-боты, видео и открытки, созданные с помощью ИИ. Novirinka, Италия.',
   h1: 'Novirinka: сайты, боты, видео и открытки',
@@ -43,8 +61,8 @@ const K = (f: string) => u('/img/kotik-chasy/' + f);
   <section class="hc" aria-labelledby="hc-h">
     <h1 id="hc-h" class="visually-hidden">{t.h1}</h1>
     <div class="hc__text">
-      <p class="hc__greet" data-greet={JSON.stringify(t.greet)}>{t.hello}</p>
-      <p class="hc__time" hidden>{t.time} <time class="hc__clock"></time>{'timeEnd' in t ? t.timeEnd : '.'}</p>
+      <p class="hc__greet" data-greet={JSON.stringify(t.greet)} data-noon={'noon' in t ? t.noon : 12}>{t.hello}</p>
+      <p class="hc__time" hidden><span class="hc__pre" data-pre={t.time + ' '} data-pre1={'time1' in t ? t.time1 : undefined}>{t.time} </span><time class="hc__clock"></time>{'timeEnd' in t ? t.timeEnd : '.'}</p>
       <p class="hc__cat">{t.cat}</p>
       <p class="hc__we">{t.we}</p>
       <p class="hc__we">{t.we2}<span class="hc__wing" aria-hidden="true"><svg viewBox="0 0 13 12"><path d="M6.5 12 L1 6.2 A3.1 3.1 0 0 1 6.5 2 A3.1 3.1 0 0 1 12 6.2 Z" /></svg></span></p>
@@ -144,15 +162,19 @@ const K = (f: string) => u('/img/kotik-chasy/' + f);
   const clock = document.querySelector<HTMLElement>('.hc__clock')!;
   const hh = document.querySelector<HTMLElement>('.kc__h')!, mm = document.querySelector<HTMLElement>('.kc__m')!;
   const greets: string[] = JSON.parse(greetEl.dataset.greet!);
+  const noon = Number(greetEl.dataset.noon) || 12;
   const test = new URLSearchParams(location.search).get('t'); // ?t=23:40 — для проверки
   const now = () => { if (test) { const [a, b] = test.split(':').map(Number); const d = new Date(); d.setHours(a, b, 0); return d; } return new Date(); };
   const fmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
   let hTurns = 0, mTurns = 0, lastH = -1, lastM = -1;
   const tick = () => {
     const d = now(), h = d.getHours(), m = d.getMinutes();
-    greetEl.textContent = greets[h < 5 || h >= 23 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3];
+    // 18.12: у итальянцев «Buongiorno» до 14 ч (data-noon), у остальных — до 12
+    greetEl.textContent = greets[h < 5 || h >= 23 ? 0 : h < noon ? 1 : h < 18 ? 2 : 3];
     // 👑 16.12: формат времени — как привык посетитель (браузер сам решает: США «8:19 PM», Европа «20:19»)
     clock.textContent = fmt.format(d);
+    const pre = document.querySelector<HTMLElement>('.hc__pre')!;
+    pre.textContent = pre.dataset.pre1 && h === 1 ? pre.dataset.pre1 : pre.dataset.pre!;
     clock.setAttribute('datetime', `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
     timeEl.hidden = false;
     // углы растут без скачка назад через 12 (иначе стрелка проворачивается обратно)

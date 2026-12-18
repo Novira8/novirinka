@@ -1,12 +1,12 @@
 ---
 // Страница Privacy Policy / «Политика конфиденциальности» (EN основной текст, RU перевод). Тексты — content/privacy.*.ts.
 import Base from '../layouts/Base.astro';
-import { u, type Lang } from '../lib/links';
+import { u, pathFor, type Lang } from '../lib/links';
 import type { privacy as EN } from '../content/privacy.en';
 
 interface Props { lang: Lang; c: typeof EN }
 const { lang, c } = Astro.props;
-const quote = u(lang === 'ru' ? '/ru/quote/' : '/quote/');
+const quote = u(pathFor(lang, '/quote/'));
 // адреса и почту в тексте делаем ссылками (только наши адреса и сайт Garante)
 const linkify = (s: string) =>
   s.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]!))

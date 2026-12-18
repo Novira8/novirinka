@@ -1,25 +1,26 @@
 ---
 // подвал из 4 колонок — бренд + язык / переходы по сайту / написать / смотреть работы; нижняя строка в одну линию.
-import { u, EXT, UI, NAV, type Lang } from '../lib/links';
-interface Props { lang: Lang; enHref: string; ruHref: string }
-const { lang, enHref, ruHref } = Astro.props;
+import { u, EXT, UI, NAV, CHROME, LANGS, LANG_NAME, pathFor, type Lang } from '../lib/links';
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
 const t = UI[lang];
-const ru = lang === 'ru';
+const c = CHROME[lang];
 const year = 2026;
 ---
 <footer class="ftr">
   <div class="wrap ftr__in">
     <div class="ftr__brand">
-      <a class="ftr__logo" href={u(ru ? '/ru/' : '/')} aria-label={t.home}><img src={u('/img/siyanie.webp')} alt="Novirinka" width="559" height="316" loading="lazy" /></a>
+      <a class="ftr__logo" href={u(pathFor(lang, '/'))} aria-label={t.home}><img src={u('/img/siyanie.webp')} alt="Novirinka" width="559" height="316" loading="lazy" /></a>
       <p class="note">{t.made}</p>
-      <p class="ftr__lang" aria-label={ru ? 'Язык сайта' : 'Site language'}>
-        <a href={u(enHref)} lang="en" hreflang="en" aria-current={!ru ? 'true' : undefined}>English</a>
-        <span aria-hidden="true">|</span>
-        <a href={u(ruHref)} lang="ru" hreflang="ru" aria-current={ru ? 'true' : undefined}>Русский</a>
+      <p class="ftr__lang" aria-label={c.siteLang}>
+        {LANGS.map((l, k) => <>
+          {k > 0 && <span aria-hidden="true">|</span>}
+          <a href={u(pathFor(l, path))} lang={l} hreflang={l} aria-current={lang === l ? 'true' : undefined}>{LANG_NAME[l]}</a>
+        </>)}
       </p>
     </div>
-    <nav class="ftr__col" aria-label={ru ? 'Сайт' : 'Site'}>
-      <p class="ftr__h">{ru ? 'Сайт' : 'Site'}</p>
+    <nav class="ftr__col" aria-label={c.site}>
+      <p class="ftr__h">{c.site}</p>
       <ul>
         {/* 16.12: в NAV теперь есть «Узнать цену» — в подвале она уже стоит ниже, второй раз не показываем */}
         {NAV[lang].filter((i) => !i.href.includes('/quote/')).map((i) => <li><a href={u(i.href)}>{i.label}</a></li>)}
@@ -33,10 +34,10 @@ const year = 2026;
         <li><a href={`mailto:${EXT.email}`}>{EXT.email}</a></li>
         <li><a href={EXT.bot} target="_blank" rel="noopener">{t.askBot} @NovirinkaBot</a></li>
       </ul>
-      <p class="ftr__reply">{ru ? 'Ответ в течение дня.' : 'Reply within a day.'}</p>
+      <p class="ftr__reply">{c.reply}</p>
     </div>
     <div class="ftr__col">
-      <p class="ftr__h">{ru ? 'Смотреть работы' : 'See the work'}</p>
+      <p class="ftr__h">{c.seeWork}</p>
       <ul>
         <li><a href={EXT.tiktok} target="_blank" rel="noopener">TikTok · @novirinka.art</a></li>
         <li><a href={EXT.etsy} target="_blank" rel="noopener">Etsy · Novirinka</a></li>
@@ -44,12 +45,10 @@ const year = 2026;
     </div>
   </div>
   <div class="wrap ftr__base">
-    {ru
-      ? <p>© {year} <span translate="no">Novirinka · Ирина Новородовская</span> · Абруццо, Италия</p>
-      : <p>© {year} <span translate="no">Novirinka · Iryna Novorodovska</span> · Abruzzo, Italy</p>}
+    <p>© {year} <span translate="no">{c.copyright}</span> · {c.place}</p>
     <span class="ftr__links">
       <button class="ftr__motion" type="button" aria-pressed="false" data-off={t.motionOff} data-on={t.motionOn}>{t.motionOff}</button>
-      <a href={u(ru ? '/ru/privacy/' : '/privacy/')}>{t.privacy}</a>
+      <a href={u(pathFor(lang, '/privacy/'))}>{t.privacy}</a>
     </span>
   </div>
 </footer>
