@@ -2,7 +2,7 @@
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const u = (path: string) => `${BASE}${path.startsWith('/') ? path : '/' + path}`;
 
-export type Lang = 'en' | 'ru' | 'it' | 'uk'; // 18.12.2026: + итальянский (👑 Ирина: на «tu»); 19.12.2026: + украинский (👑 на «ви»)
+export type Lang = 'en' | 'ru' | 'it' | 'uk'; // 18.12.2026: + итальянский (👑 Ирина: на «tu»); 18.12.2026: + украинский (👑 на «ви»)
 
 // Адрес страницы на нужном языке: '/services/' → '/it/services/'
 export const LANGS = ['en', 'it', 'ru', 'uk'] as const;

@@ -14,7 +14,7 @@ const NB = ' ';
 const eur = (n: number) => (lang === 'en' ? `€${n}` : `${n}${NB}€`);
 const plus = (n: number) => `+${eur(n)}`;
 const from = (n: number) => ({ en: `from €${n}`, ru: `от${NB}${n}${NB}€`, it: `da${NB}${n}${NB}€`, uk: `від${NB}${n}${NB}€` })[lang];
-const cyr = lang === 'ru' || lang === 'uk'; // 19.12: украинский оформлен как русский: «25 %», «15 с»
+const cyr = lang === 'ru' || lang === 'uk'; // 18.12: украинский оформлен как русский: «25 %», «15 с»
 const f = c.fields;
 const r = c.request;
 const privacy = u(pathFor(lang, '/privacy/'));
@@ -401,7 +401,7 @@ const svcPrice: Record<string, string> = {
   import { quote as UK } from '../content/quote.uk';
 
   // 18.12: + итальянский. Формат как у русского: «1.500 €», дата «11/12/2026»
-  // 19.12: + украинский — как русский: «1 500 €», дата «11.12.2026»
+  // 18.12: + украинский — как русский: «1 500 €», дата «11.12.2026»
   const hl = document.documentElement.lang;
   const lang: 'en' | 'ru' | 'it' | 'uk' = hl === 'ru' || hl === 'it' || hl === 'uk' ? hl : 'en';
   const c = { en: EN, ru: RU, it: IT, uk: UK }[lang];

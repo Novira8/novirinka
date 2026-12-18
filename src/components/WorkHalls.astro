@@ -10,7 +10,7 @@ const { lang, halls: given = work.halls, showAll = true } = Astro.props;
 // 16.12 (совет куратора): залы по направлениям — сайты первыми, потом графика, потом видео и открытки
 const ORDER = ['sites', 'graphic', 'video'];
 const halls = [...given].sort((a, b) => ORDER.indexOf(a.dir) - ORDER.indexOf(b.dir));
-// 18.12: + итальянский (it в work.ts); 19.12: + украинский (uk)
+// 18.12: + итальянский (it в work.ts); 18.12: + украинский (uk)
 const L = (t: { en: string; ru: string; it: string; uk: string }) => t[lang];
 const prices = u(pathFor(lang, '/services/')) + '#prices';
 const all = u(pathFor(lang, '/work/'));

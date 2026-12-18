@@ -115,7 +115,7 @@ const c = CHROME[lang];
     font: 400 0.62em/1 'Cinzel', serif; letter-spacing: 0.3em; transition: opacity 0.3s, max-height 0.4s var(--ease-out), margin 0.4s var(--ease-out); }
   .hdr-lang::before, .hdr-lang::after { content: ''; width: 2.3em; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
   .hdr-lang::after { transform: scaleX(-1); }
-  /* 19.12.2026: с 4 языками (EN IT RU UA) на узком телефоне строка вылезала за экран — черточки короче, кнопки уже */
+  /* 18.12.2026: с 4 языками (EN IT RU UA) на узком телефоне строка вылезала за экран — черточки короче, кнопки уже */
   @media (max-width: 480px) { .hdr-lang::before, .hdr-lang::after { width: 1.1em; } .hdr-lang a { min-width: 2.2em; } }
   .hdr-lang a { display: grid; place-items: center; min-width: 2.6em; min-height: 2.4em; padding-left: 0.3em; text-decoration: none; color: rgba(236, 231, 218, 0.55); transition: color 0.25s, text-shadow 0.25s; }
   .hdr-lang a:hover, .hdr-lang a[aria-current='true'] { color: var(--gold-light); text-shadow: 0 0 8px rgba(243, 220, 154, 0.5); }

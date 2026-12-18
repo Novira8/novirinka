@@ -23,7 +23,7 @@
   --max: 1180px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
-:lang(ru), :lang(uk) { --f-head: 'Forum', Georgia, serif; } /* в Cinzel нет кириллицы, в том числе і ї є ґ (проверено 19.12.2026) */
+:lang(ru), :lang(uk) { --f-head: 'Forum', Georgia, serif; } /* в Cinzel нет кириллицы, в том числе і ї є ґ (проверено 18.12.2026) */
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-color: var(--gold-deep) var(--night-0); }

@@ -327,7 +327,7 @@ const jsonld = [
   const heads = [...document.querySelectorAll<HTMLElement>('.sec-h')];
   if (heads.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const UP = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', LO = 'abcdefghijklmnopqrstuvwxyz';
-    // 19.12.2026: на украинской странице — украинский алфавит (без ы э ё, с і ї є ґ)
+    // 18.12.2026: на украинской странице — украинский алфавит (без ы э ё, с і ї є ґ)
     const isUk = document.documentElement.lang === 'uk';
     const RU_UP = isUk ? 'АБВГҐДЕЄЖЗИІЇКЛМНОПРСТУФХЦЧШЮЯ' : 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ';
     const RU_LO = isUk ? 'абвгґдеєжзиіїклмнопрстуфхцчшюя' : 'абвгдежзиклмнопрстуфхцчшэюя', STAR = '✦✧·*';
