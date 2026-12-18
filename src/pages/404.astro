@@ -1,7 +1,18 @@
 ---
-// 13.12.2026: своя страница 404 вместо голого «404: Not Found». Язык посетителя неизвестен — EN и RU на одной странице.
+// 13.12.2026: своя страница 404 вместо голого «404: Not Found». Язык посетителя неизвестен — все языки сайта на одной странице.
+// 18.12.2026 (👑 Ирина): + итальянский (на «tu», как IT-сайт) и украинский (на «ви»). EN сверху крупно, под ним IT · RU · UA колонками.
 import Base from '../layouts/Base.astro';
 import { u } from '../lib/links';
+
+// у каждого блока свой lang — шрифт заголовка выбирается сам: латиница Cinzel, кириллица Forum
+const OTHER = [
+  { lang: 'it', h: 'Questa pagina non esiste', lead: 'Forse il link è vecchio o c’è un errore nell’indirizzo. Tutto il resto è a un clic.',
+    act: [['/it/services/', 'Servizi e prezzi'], ['/it/shop/', 'Negozio'], ['/it/quote/', 'Preventivo']] },
+  { lang: 'ru', h: 'Такой страницы нет', lead: 'Возможно, ссылка устарела или в адресе опечатка. Всё остальное в одном клике.',
+    act: [['/ru/services/', 'Услуги и цены'], ['/ru/shop/', 'Магазин'], ['/ru/quote/', 'Узнать цену']] },
+  { lang: 'uk', h: 'Такої сторінки немає', lead: 'Можливо, посилання застаріло або в адресі помилка. Усе інше за один клік.',
+    act: [['/uk/services/', 'Послуги та ціни'], ['/uk/shop/', 'Магазин'], ['/uk/quote/', 'Дізнатися ціну']] },
+];
 ---
 <Base lang="en" title="Page not found · Novirinka" description="This page doesn't exist. Go to services, the shop or the price calculator." path="/">
   <section class="nf wrap">
@@ -14,23 +25,33 @@ import { u } from '../lib/links';
         <a class="btn btn--ghost" href={u('/quote/')}>Get a quote</a>
       </div>
     </div>
-    <div class="nf__lang" lang="ru">
-      <h2>Такой страницы нет</h2>
-      <p class="nf__lead">Возможно, ссылка устарела или в адресе опечатка. Всё остальное в одном клике.</p>
-      <div class="nf__act">
-        <a class="btn" href={u('/ru/services/')}>Услуги и цены</a>
-        <a class="btn btn--ghost" href={u('/ru/shop/')}>Магазин</a>
-        <a class="btn btn--ghost" href={u('/ru/quote/')}>Узнать цену</a>
-      </div>
+    <div class="nf__more">
+      {OTHER.map((o) => (
+        <div class="nf__lang" lang={o.lang}>
+          <h2>{o.h}</h2>
+          <p class="nf__lead">{o.lead}</p>
+          <div class="nf__act">
+            {o.act.map(([href, label], k) => <a class={k === 0 ? 'btn' : 'btn btn--ghost'} href={u(href)}>{label}</a>)}
+          </div>
+        </div>
+      ))}
     </div>
   </section>
 </Base>
 
 <style>
-  .nf { min-height: calc(100svh - 160px); display: grid; align-content: center; gap: 56px; padding-block: 190px 40px; text-align: center; }
-  .nf h1, .nf h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); color: var(--gold-light); margin-bottom: 14px; }
-  .nf h2 { font-family: 'Forum', var(--f-head); }
+  .nf { min-height: calc(100svh - 160px); display: grid; align-content: center; gap: 48px; padding-block: 190px 40px; text-align: center; }
+  .nf h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); color: var(--gold-light); margin-bottom: 14px; }
+  .nf h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); color: var(--gold-light); margin-bottom: 12px; }
   .nf__lead { max-width: 46ch; margin: 0 auto 22px; }
   .nf__act { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-  .nf__lang + .nf__lang { padding-top: 48px; border-top: 1px solid var(--line-soft); }
+  /* IT · RU · UA: на широком экране тремя колонками, на телефоне друг под другом */
+  .nf__more { display: grid; gap: 40px; padding-top: 44px; border-top: 1px solid var(--line-soft); }
+  .nf__more .nf__lead { font-size: 0.95rem; }
+  .nf__more .btn { min-height: 44px; padding: 10px 18px; font-size: 0.88rem; }
+  @media (min-width: 1000px) {
+    .nf__more { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .nf__more .nf__lang + .nf__lang { border-left: 1px solid var(--line-soft); padding-left: 28px; }
+  }
+  @media (max-width: 999px) { .nf__more .nf__lang + .nf__lang { padding-top: 36px; border-top: 1px solid var(--line-soft); } }
 </style>
