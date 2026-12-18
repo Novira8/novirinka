@@ -45,7 +45,8 @@ const t = lang === 'it' ? IT : ru ? {
   description: 'Websites for small businesses in 1–7 days, Telegram bots, video, and greeting cards created with AI tools. Novirinka, Italy.',
   h1: 'Novirinka: websites, bots, video and cards',
   hello: 'Welcome',
-  greet: ['Good night', 'Good morning', 'Good afternoon', 'Good evening'],
+  // 18.12 👑 Ирина: ночью «Hello, night owl» (привет, полуночник) — «Good night» в английском только прощание
+  greet: ['Hello, night owl', 'Good morning', 'Good afternoon', 'Good evening'],
   time: "It's",
   timeEnd: ' where you are.',
   cat: 'The perfect moment to launch an idea.',
@@ -89,7 +90,7 @@ const K = (f: string) => u('/img/kotik-chasy/' + f);
   /* 👑 16.12: котик слева, в центре своей половины; текст справа — на освещённой стороне котика (свет падает справа) */
   .hc { min-height: 100svh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: clamp(20px, 3vw, 48px);
     padding: 24px var(--pad) 40px; }
-  .hc__text { justify-self: start; max-width: 31rem; padding-top: clamp(96px, 17vh, 170px); padding-bottom: 70px; }
+  .hc__text { justify-self: start; max-width: 31rem; padding-top: clamp(124px, 19vh, 170px); /* 18.12: длинное «GOOD AFTERNOON» не должно заходить под логотип */ padding-bottom: 70px; }
   /* 👑 16.12: на главной подложка шапки только под самим лого — иначе она ложится полосой на голову котика */
   /* 👑 16.12: на главной лого с меню — в правом верхнем углу, поменьше; подложки-полосы нет */
   :global(.hdr.hdr.hdr) { justify-content: flex-end; }
@@ -134,7 +135,7 @@ const K = (f: string) => u('/img/kotik-chasy/' + f);
 
   /* низкое окно ноутбука: текст плотнее, чтобы кнопки не уходили под полоску воды */
   @media (max-height: 620px) and (min-width: 821px) {
-    .hc__text { padding-top: 84px; padding-bottom: 56px; }
+    .hc__text { padding-top: 112px; padding-bottom: 44px; }
     .hc__greet { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
     .hc__cat { margin-top: 14px; font-size: 1.15rem; }
     .hc__we { margin-top: 8px; line-height: 1.5; }
