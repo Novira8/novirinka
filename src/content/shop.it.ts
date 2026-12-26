@@ -12,7 +12,7 @@ export const shop: typeof EN = {
     description:
       'Biglietti musicali con QR, biglietti video di Kiki, gatti portafortuna, buoni regalo per i clienti, biglietto con qualsiasi nome in 1 giorno. In stile olio, creati con l’IA. Su Etsy.',
     // ДАТА — менять ВРУЧНУЮ вместе с товарами (и в shop.en.ts / shop.ru.ts)
-    updated: { iso: '2026-12-14', text: 'Aggiornato al 14 dicembre 2026' },
+    updated: { iso: '2026-12-26', text: 'Aggiornato al 26 dicembre 2026' },
   },
   rail: [
     { id: 'top', label: 'Negozio' },
@@ -34,6 +34,29 @@ export const shop: typeof EN = {
     h2: 'Collezioni',
     see: 'Vedi su Etsy',
     items: [
+      // 26.12.2026: валентинки первыми; 20.02.2027 убрать вместе с объявлениями на Etsy
+      {
+        id: 'valentine',
+        big: true,
+        title: 'Biglietto di San Valentino con i vostri nomi: Venezia',
+        text: 'La freccia di Cupido scrive due nomi in oro, poi compaiono la data e la dedica che scegli tu. Un video con musica di 18 secondi. Due quadri a scelta: il Carnevale al tramonto o il ballo davanti all’antico portale. Pronto in 1–2 giorni; per il 14 febbraio consigliamo di ordinare entro il 12.',
+        langs: 'Titolo in inglese',
+        media: { file: 'valentine-venice', video: true, w: 600, h: 928 },
+        alt: 'Biglietto di San Valentino animato: una coppia in costume di Carnevale sull’acqua a Venezia al tramonto, i nomi Sofia & Luca in oro',
+        main: L('4648930465'),
+        more: [],
+      },
+      {
+        id: 'valentine-moto',
+        big: true,
+        title: 'Biglietto di San Valentino con i vostri nomi: due moto',
+        text: 'Cupido vola lungo una via di sera con una scia di cuori rossi, e la sua freccia scrive i vostri nomi. Alla fine due moto stanno una accanto all’altra, proprio come voi due. Quadro e musica a scelta. Pronto in 1–2 giorni.',
+        langs: 'Titolo in inglese',
+        media: { file: 'valentine-moto', video: true, w: 720, h: 720 },
+        alt: 'Biglietto di San Valentino animato: due moto in una via acciottolata di sera, cuori rossi e i nomi Anna & Marco in oro',
+        main: L('4649038076'),
+        more: [],
+      },
       {
         id: 'qr',
         title: 'Biglietti di Natale musicali con QR',
@@ -102,7 +125,7 @@ export const shop: typeof EN = {
   faq: {
     h2: 'Domande',
     items: [
-      { q: 'Come ricevo i file?', a: 'Subito dopo il pagamento su Etsy. Li trovi nel tuo account Etsy, nella sezione «Acquisti e recensioni», pronti da scaricare.' },
+      { q: 'Come ricevo i file?', a: 'Subito dopo il pagamento su Etsy. Li trovi nel tuo account Etsy, nella sezione «Acquisti e recensioni», pronti da scaricare. I biglietti con i nomi sono realizzati su ordinazione e arrivano in 1–2 giorni.' },
       { q: 'Posso stampare a casa?', a: 'Sì, i biglietti e i buoni da stampare sono pensati per una stampante di casa. Consigliamo un cartoncino opaco. I colori su carta possono essere leggermente diversi da quelli sullo schermo.' },
       { q: 'Sono creati con l’IA?', a: 'Sì, sono creati con strumenti di IA. Gli scorci d’Italia in stile pittura a olio nascono dalle nostre fotografie.' },
       { q: 'Come uso il codice sconto?', a: 'Aggiungi i prodotti al carrello su Etsy e inserisci NOVIRINKA25 al pagamento. Sconto del 25%, valido fino al 6 gennaio 2027.' },

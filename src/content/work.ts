@@ -13,13 +13,15 @@ export type T = { en: string; ru: string; it: string; uk: string }; // 18.12.202
 export type WorkItem = { file: string; video?: boolean; w: number; h: number; crop?: number; pos?: string; stack?: string[]; tag: T; cap: T; alt?: T };
 // dir — направление (16.12, совет куратора): sites — сайты и автоматизация, graphic — графический дизайн, video — видео и открытки
 export type Dir = 'sites' | 'graphic' | 'video';
-export type Hall = { id: string; dir: Dir; fill?: boolean; title: T; story: T; price: T; items: WorkItem[] };
+export type Hall = { id: string; dir: Dir; fill?: boolean; tall?: boolean; title: T; story: T; price: T; items: WorkItem[] };
 
 const V = (file: string, tag: T, cap: T, w = 540, h = 960): WorkItem => ({ file, video: true, w, h, tag, cap });
 const I = (file: string, w: number, h: number, tag: T, cap: T, o: { crop?: number; pos?: string; stack?: string[]; alt?: T } = {}): WorkItem => ({ file, w, h, tag, cap, ...o });
 
 const tVideo = { en: 'Video', ru: 'Видео', it: 'Video', uk: 'Відео' };
 const tCard = { en: 'Musical card', ru: 'Музыкальная открытка', it: 'Biglietto musicale', uk: 'Музична листівка' };
+
+const tNamed = { en: 'Personal video card', ru: 'Именная видео-открытка', it: 'Biglietto video con nome', uk: 'Іменна відеолистівка' };
 
 export const work = {
   h2: { en: 'Gallery of work', ru: 'Галерея работ', it: 'Galleria dei lavori', uk: 'Галерея робіт' },
@@ -62,6 +64,21 @@ export const work = {
         V('kiki-manicure', { en: 'Meme video', ru: 'Видео-мем', it: 'Video meme', uk: 'Відеомем' }, { en: 'Kiki at the nail salon. A short funny video for social media.', ru: 'Кики в маникюрном салоне. Короткое смешное видео для соцсетей.', it: 'Kiki fa la manicure. Un breve video divertente per i social.', uk: 'Кікі в манікюрному салоні. Коротке смішне відео для соцмереж.' }),
         V('kiki-lollipop', { en: 'Meme video', ru: 'Видео-мем', it: 'Video meme', uk: 'Відеомем' }, { en: 'Kiki and a diet that starts on Monday. Which Monday?', ru: 'Кики и диета с понедельника. С какого понедельника?', it: 'Kiki e la dieta che inizia lunedì. Ma quale lunedì?', uk: 'Кікі й дієта з понеділка. З якого понеділка?' }),
         V('kiki-cards', { en: 'Video cards', ru: 'Видео-открытки', it: 'Biglietti video', uk: 'Відеолистівки' }, { en: 'Kiki video cards for the New Year.', ru: 'Видео-открытки с Кики к Новому году.', it: 'Biglietti video con Kiki per Capodanno.', uk: 'Відеолистівки з Кікі до Нового року.' }),
+      ],
+    },
+    {
+      // 26.12.2026: валентинки — свой зал со своей высотой (fill): в зале открыток они уменьшили бы рамы всех видео-залов
+      id: 'valentines',
+      dir: 'video',
+      fill: true,
+      tall: true,
+      title: { en: 'Valentine cards', ru: 'Валентинки', it: 'Biglietti di San Valentino', uk: 'Валентинки' },
+      story: { en: 'Cupid’s arrow writes two names in gold, and the painting becomes a card for two.', ru: 'Стрела Амура пишет золотом два имени, и картина становится открыткой для двоих.', it: 'La freccia di Cupido scrive due nomi in oro, e il quadro diventa un biglietto per due.', uk: 'Стріла Амура пише золотом два імені, і картина стає листівкою для двох.' },
+      price: { en: 'Prices for visuals and print →', ru: 'Цены на визуал и полиграфию →', it: 'Prezzi per grafica e stampa →', uk: 'Ціни на візуал і поліграфію →' },
+      items: [
+        V('valentine-venice', tNamed, { en: 'A carnival at sunset, Venice.', ru: 'Карнавал на закате, Венеция.', it: 'Il Carnevale al tramonto, Venezia.', uk: 'Карнавал на заході сонця, Венеція.' }, 600, 928),
+        V('valentine-moto', tNamed, { en: 'Two motorcycles and Cupid with hearts.', ru: 'Два мотоцикла и Амур с сердечками.', it: 'Due moto e Cupido con i cuori.', uk: 'Два мотоцикли й Амур із сердечками.' }, 720, 720),
+        V('valentine-ball', tNamed, { en: 'A ball by the old portal, Venice.', ru: 'Бал у старинного портала, Венеция.', it: 'Il ballo davanti all’antico portale, Venezia.', uk: 'Бал біля старовинного порталу, Венеція.' }, 600, 928),
       ],
     },
     {

@@ -11,7 +11,7 @@ export const shop = {
     description:
       'Musical QR cards, Kiki video cards, lucky cats, gift certificates for clients and a card with any name in 1 day. Oil-style, made with AI tools. On Etsy.',
     // ДАТА — менять ВРУЧНУЮ, когда меняются товары на странице (👑 Ирина 14.12). Обе строки + RU-файл.
-    updated: { iso: '2026-12-14', text: 'Updated 14 December 2026' },
+    updated: { iso: '2026-12-26', text: 'Updated 26 December 2026' },
   },
   rail: [
     { id: 'top', label: 'Shop' },
@@ -32,6 +32,29 @@ export const shop = {
     h2: 'Collections',
     see: 'See it on Etsy',
     items: [
+      // 26.12.2026: валентинки первыми; 20.02.2027 убрать вместе с объявлениями на Etsy
+      {
+        id: 'valentine',
+        big: true,
+        title: 'Valentine card with your names: Venice',
+        text: 'Cupid’s arrow writes two names in gold, then your date and your wish appear. An 18-second video with music. Two paintings to choose from: a carnival at sunset or a ball by the old portal. Ready in 1–2 days; for February 14, we recommend ordering by February 12.',
+        langs: 'Title in English',
+        media: { file: 'valentine-venice', video: true, w: 600, h: 928 },
+        alt: 'Animated Valentine card: a couple in carnival costumes by the water in Venice at sunset, the names Sofia & Luca in gold',
+        main: L('4648930465'),
+        more: [],
+      },
+      {
+        id: 'valentine-moto',
+        big: true,
+        title: 'Valentine card with your names: two motorcycles',
+        text: 'Cupid flies along an evening street with a trail of red hearts, and his arrow writes your names. At the end two motorcycles stand side by side, just like the two of you. The painting and the music are your choice. Ready in 1–2 days.',
+        langs: 'Title in English',
+        media: { file: 'valentine-moto', video: true, w: 720, h: 720 },
+        alt: 'Animated Valentine card: two motorcycles on a cobbled evening street, red hearts and the names Anna & Marco in gold',
+        main: L('4649038076'),
+        more: [],
+      },
       {
         id: 'qr',
         title: 'Musical Christmas cards with a QR code',
@@ -100,7 +123,7 @@ export const shop = {
   faq: {
     h2: 'Questions',
     items: [
-      { q: 'How do I get the files?', a: 'Right after payment on Etsy. They are waiting in your Etsy account under Purchases, ready to download.' },
+      { q: 'How do I get the files?', a: 'Right after payment on Etsy. They are waiting in your Etsy account under Purchases, ready to download. Cards with names are made to order and arrive in 1–2 days.' },
       { q: 'Can I print at home?', a: 'Yes, the printable cards and certificates are made for a home printer. Thick matte paper is recommended. Colours on paper may look a little different from the screen.' },
       { q: 'Are the designs made with AI?', a: 'Yes, they are created with AI tools. The oil-style views of Italy are based on our own photos.' },
       { q: 'How do I use the code?', a: 'Add the items to your Etsy cart and enter NOVIRINKA25 at checkout. The discount is 25% and works until 6 January 2027.' },

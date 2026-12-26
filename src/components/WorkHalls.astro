@@ -27,7 +27,7 @@ const fitOf = (h: Hall) => {
 };
 // зал с fill (две широкие работы рядом) заполняет ширину со своей высотой и не уменьшает остальные залы
 const kStyle = `--k: min(386px, calc(100svh - 224px), ${halls.filter((h) => !h.fill).map(fitOf).join(', ')});`;
-const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undefined);
+const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${h.tall ? 'calc(100svh - 234px), ' : ''}${fitOf(h)});` : undefined);
 ---
 <section class="wk wrap" id="work" aria-labelledby="work-h" style={kStyle}>
   <h2 id="work-h" class="sec-h">{L(work.h2)}</h2>
@@ -56,13 +56,13 @@ const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undef
           return it.stack ? (
             <li class="art art--stack" style={`--q:${(it.w / it.h).toFixed(4)}; --r:${(it.w / it.h).toFixed(4)}; --pos:center`}>
               <div class="art__stack">{it.stack.map(frame)}</div>
-              <p class="art__tag">{L(it.tag)}</p>
+              {!h.tall && <p class="art__tag">{L(it.tag)}</p>}
               <p class="art__cap">{L(it.cap)}</p>
             </li>
           ) : (
             <li class="art" style={`--r:${(it.crop ?? it.w / it.h).toFixed(4)}; --pos:${it.pos ?? 'center'}`}>
               {frame(it.file)}
-              <p class="art__tag">{L(it.tag)}</p>
+              {!h.tall && <p class="art__tag">{L(it.tag)}</p>}
               <p class="art__cap">{L(it.cap)}</p>
             </li>
           );
@@ -127,6 +127,7 @@ const hallStyle = (h: Hall) => (h.fill ? `--k: min(520px, ${fitOf(h)});` : undef
 
   .art__tag { margin-top: 14px; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
   :lang(ru) .art__tag, :lang(uk) .art__tag { letter-spacing: 0.06em; }
+  .art .art__frame + .art__cap { margin-top: 12px; } /* зал без строки-метки */
   .art__cap { margin-top: 4px; font-size: 0.93rem; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
 
   .hall__price { display: inline-block; margin-top: 22px; color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(243, 220, 154, 0.4); text-underline-offset: 4px; }

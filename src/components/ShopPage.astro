@@ -71,7 +71,7 @@ const jsonld = [
       {c.collections.items.map((it) => {
         const r = it.media.w / it.media.h;
         return (
-          <li class={`item${it.seasonal ? ' item--season' : ''}${r > 1.6 && !it.media2 ? ' item--wide' : ''}`} id={`c-${it.id}`} style={`--r:${r.toFixed(4)}`}>
+          <li class={`item${it.seasonal ? ' item--season' : ''}${r > 1.6 && !it.media2 ? ' item--wide' : ''}${it.big ? ' item--big' : ''}`} id={`c-${it.id}`} style={`--r:${r.toFixed(4)}`}>
             <div class={`item__media${it.media2 ? ' item__media--two' : ''}`}>
               <div class="frame">
                 {it.media.video
@@ -187,6 +187,9 @@ const jsonld = [
   .item__media--two { align-items: center; gap: clamp(16px, 2.4vw, 28px); }
   .item__media--two .frame { width: auto; flex: 1.6 1 0; min-width: 0; }
   .item__media--two .frame--small { flex: 1 1 0; }
+  /* валентинки: рама во всю свободную высоту между меню и водой */
+  .item--big { --mh: min(520px, calc(100svh - 186px)); scroll-margin-top: 126px; }
+  .item--big .frame { inset: auto; }
   .item__text { display: grid; gap: 14px; justify-items: start; max-width: 54ch; }
   .item__t { font: 400 clamp(1.45rem, 2.6vw, 2rem)/1.15 var(--f-head); color: var(--gold-light); }
   .item__t::before { content: '✦'; font-size: 0.6em; color: var(--gold); margin-right: 12px; vertical-align: 0.25em; }
